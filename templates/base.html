@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Budget Analyzer{% endblock %} · Personal Budget &amp; Expense Analyzer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="{{ url_for('dashboard') }}">💸 <span>Budget Analyzer</span></a>
+      {% if user %}
+      <nav class="nav" aria-label="Main">
+        {% set nav = [
+          ('dashboard', 'Dashboard'),
+          ('transactions', 'Transactions'),
+          ('budgets', 'Budgets'),
+          ('recurring_page', 'Recurring'),
+          ('import_csv', 'Import'),
+          ('pipeline_page', 'Pipeline'),
+        ] %}
+        {% if user.can('manage_users') %}{% set nav = nav + [('admin_users', 'Users')] %}{% endif %}
+        {% for endpoint, label in nav %}
+          <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint == endpoint }}"
+             {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="usermenu">
+        <span class="whoami" title="Signed in as {{ user.username }}">
+          {{ user.display_name() }} <span class="badge badge-role-{{ user.role }}">{{ user.role_label() }}</span>
+        </span>
+        <form method="post" action="{{ url_for('logout') }}"><button class="btn btn-sm btn-ghost">Sign out</button></form>
+      </div>
+      {% else %}
+      <nav class="nav" aria-label="Account">
+        <a href="{{ url_for('login') }}" class="{{ 'active' if request.endpoint == 'login' }}">Sign in</a>
+        <a href="{{ url_for('register') }}" class="{{ 'active' if request.endpoint == 'register' }}">Create account</a>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for level, message in messages %}
+            <div class="flash flash-{{ level }}" role="{{ 'alert' if level == 'error' else 'status' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if user %}<a class="fab" href="{{ url_for('new_transaction') }}" aria-label="Add transaction">＋</a>{% endif %}
+
+  <footer class="wrap footer">
+    Personal Budget &amp; Expense Analyzer · ELEC4 (Python) project ·
+    <a href="{{ url_for('architecture') }}">System architecture</a> ·
+    <a href="{{ url_for('compare') }}">AI slop vs. engineered</a> ·
+    Exchange rates by <a href="https://frankfurter.dev" rel="noopener">Frankfurter</a>
+  </footer>
+
+  <script>
+    // Ask before any destructive form submit (forms marked data-confirm).
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!window.confirm(form.dataset.confirm)) { event.preventDefault(); }
+      });
+    });
+    // Auto-submit filter dropdowns.
+    document.querySelectorAll('select[data-autosubmit]').forEach(function (select) {
+      select.addEventListener('change', function () { select.form.submit(); });
+    });
+    // Show a busy state on submit buttons of slow forms (uploads, pipeline runs).
+    document.querySelectorAll('form[data-busy]').forEach(function (form) {
+      form.addEventListener('submit', function () {
+        var button = form.querySelector('button[type=submit], button:not([type])');
+        if (button) { button.disabled = true; button.textContent = form.dataset.busy; }
+      });
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

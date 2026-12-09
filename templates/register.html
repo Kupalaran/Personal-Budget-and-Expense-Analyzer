@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <form method="post" class="card form auth-card" novalidate>
+    <h1>Create an account</h1>
+    <p class="muted">Your data is private: only you can see your transactions.</p>
+    <div class="form-stack">
+      <label>Full name
+        <input type="text" name="full_name" value="{{ form.full_name }}" autocomplete="name" maxlength="80"
+               class="{{ 'invalid' if errors.full_name }}" aria-describedby="full_name-error" required>
+        {{ field_error(errors, 'full_name') }}
+      </label>
+      <label>Username
+        <input type="text" name="username" value="{{ form.username }}" autocomplete="username" autocapitalize="none"
+               maxlength="30" class="{{ 'invalid' if errors.username }}" aria-describedby="username-error username-hint" required>
+        <span class="hint" id="username-hint">3–30 letters, digits, dot, dash or underscore.</span>
+        {{ field_error(errors, 'username') }}
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="new-password"
+               class="{{ 'invalid' if errors.password }}" aria-describedby="password-error password-hint" required>
+        <span class="hint" id="password-hint">At least 8 characters with a letter and a number.</span>
+        {{ field_error(errors, 'password') }}
+      </label>
+      <label>Confirm password
+        <input type="password" name="confirm" autocomplete="new-password"
+               class="{{ 'invalid' if errors.confirm }}" aria-describedby="confirm-error" required>
+        {{ field_error(errors, 'confirm') }}
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Create account</button>
+      <a class="link" href="{{ url_for('login') }}">I already have an account</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

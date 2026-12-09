@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <form method="post" class="card form auth-card" novalidate>
+    <h1>Sign in</h1>
+    <p class="muted">Track your income, spending and budgets.</p>
+    <div class="form-stack">
+      <label>Username
+        <input type="text" name="username" value="{{ username }}" autocomplete="username" autocapitalize="none" required autofocus>
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Sign in</button>
+      <a class="link" href="{{ url_for('register') }}">Create an account</a>
+    </div>
+  </form>
+  <aside class="card subtle auth-note">
+    <h2>Sample accounts</h2>
+    <p class="muted">For testing only: <code>member01</code>–<code>member20</code> and
+      <code>admin01</code>–<code>admin20</code>. The password is in the README.</p>
+  </aside>
+</div>
+{% endblock %}

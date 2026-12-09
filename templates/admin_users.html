@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Users</h1>
+    <p class="muted">Administrators can disable or delete accounts. Deleting a user also deletes all of their data.</p>
+  </div>
+</div>
+
+<section class="stats">
+  <div class="stat"><span class="stat-label">Members</span><span class="stat-value">{{ role_counts.member }}</span></div>
+  <div class="stat"><span class="stat-label">Admins</span><span class="stat-value">{{ role_counts.admin }}</span></div>
+  <div class="stat"><span class="stat-label">Transactions</span><span class="stat-value">{{ '{:,}'.format(counts.transactions) }}</span></div>
+  <div class="stat"><span class="stat-label">Pipeline runs</span><span class="stat-value">{{ '{:,}'.format(counts.pipeline_runs) }}</span></div>
+</section>
+
+<form method="get" class="card filters">
+  <label>Search
+    <input type="text" name="q" value="{{ search }}" placeholder="Username or name">
+  </label>
+  <label>Role
+    <select name="role" data-autosubmit>
+      <option value="">All roles</option>
+      <option value="member" {{ 'selected' if role == 'member' }}>Members</option>
+      <option value="admin" {{ 'selected' if role == 'admin' }}>Admins</option>
+    </select>
+  </label>
+  <div></div>
+  <button class="btn" type="submit">Search</button>
+</form>
+
+<section class="card">
+  {% if users %}
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>Username</th><th>Name</th><th>Role</th><th class="num">Transactions</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="{{ 'paused' if not u.active }}">
+          <td><strong>{{ u.username }}</strong>{% if u.id == user.id %} <span class="badge">you</span>{% endif %}</td>
+          <td>{{ u.full_name }}</td>
+          <td><span class="badge badge-role-{{ u.role }}">{{ u.role|capitalize }}</span></td>
+          <td class="num">{{ u.transaction_count }}</td>
+          <td>{{ 'Active' if u.active else 'Disabled' }}</td>
+          <td class="row-actions">
+            {% if u.id != user.id %}
+              <form method="post" action="{{ url_for('admin_toggle_user', user_id=u.id) }}">
+                <button class="btn btn-sm">{{ 'Disable' if u.active else 'Enable' }}</button></form>
+              <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}"
+                    data-confirm="Delete {{ u.username }} and all of their transactions? This cannot be undone.">
+                <button class="btn btn-sm btn-danger">Delete</button></form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">No users match.</p>{% endif %}
+</section>
+{% endblock %}
