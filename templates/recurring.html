@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Recurring{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Recurring expenses</h1>
+    <p class="muted">Rent, subscriptions, phone bills… log them each month with one tap — never twice.</p>
+  </div>
+</div>
+
+{% if pending %}
+<section class="card">
+  <div class="card-head">
+    <h2>This month: {{ pending|length }} not yet logged</h2>
+    <div class="actions">
+      <form method="post" action="{{ url_for('apply_recurring') }}"><button class="btn btn-primary btn-sm">Log due now</button></form>
+      <form method="post" action="{{ url_for('apply_recurring') }}"><input type="hidden" name="include_upcoming" value="1"><button class="btn btn-sm">Log whole month</button></form>
+    </div>
+  </div>
+  <ul class="list">
+    {% for item in pending %}
+      <li class="list-row"><div><strong>{{ item.rule.name }}</strong> <span class="muted">· {{ item.date }}</span>
+        {% if item.is_due %}<span class="badge badge-warning">Due</span>{% else %}<span class="badge">Upcoming</span>{% endif %}</div>
+        <span>{{ item.rule.amount|money }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Your recurring expenses</h2>
+  {% if rules %}
+  <div class="table-scroll">
+  <table class="table">
+    <thead><tr><th>Name</th><th>Category</th><th>Schedule</th><th class="num">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for r in rules %}
+      <tr class="{{ 'paused' if not r.active }}">
+        <td><strong>{{ r.name }}</strong>{% if not r.active %} <span class="badge">Paused</span>{% endif %}</td>
+        <td>{{ r.category }}</td>
+        <td>{% if r.frequency == 'monthly' %}Monthly, day {{ r.billing_day }}{% else %}Every {{ WEEKDAY_NAMES[r.billing_day] }}{% endif %}
+          <span class="muted">from {{ r.start_date }}</span></td>
+        <td class="num">{{ r.amount|money }}</td>
+        <td class="row-actions">
+          <form method="post" action="{{ url_for('toggle_recurring', rule_id=r.id) }}"><button class="btn btn-sm">{{ 'Pause' if r.active else 'Resume' }}</button></form>
+          <form method="post" action="{{ url_for('delete_recurring', rule_id=r.id) }}" data-confirm="Delete '{{ r.name }}'? Logged transactions are kept.">
+            <button class="btn btn-sm btn-danger">Delete</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="muted">None yet. Add one below.</p>{% endif %}
+</section>
+
+<form method="post" class="card form" novalidate>
+  <h2>Add a recurring expense</h2>
+  <div class="form-grid">
+    <label>Name
+      <input type="text" name="name" value="{{ form.name }}" placeholder="e.g. Netflix" class="{{ 'invalid' if errors.name }}">
+      {{ field_error(errors, 'name') }}
+    </label>
+    <label>Amount
+      <input type="text" inputmode="decimal" name="amount" value="{{ form.amount }}" class="{{ 'invalid' if errors.amount }}">
+      {{ field_error(errors, 'amount') }}
+    </label>
+    <label>Category
+      <select name="category">
+        {% for c in EXPENSE_CATEGORIES %}<option {{ 'selected' if c == form.category }}>{{ c }}</option>{% endfor %}
+      </select>
+      {{ field_error(errors, 'category') }}
+    </label>
+    <label>Frequency
+      <select name="frequency" id="frequency">
+        <option value="monthly" {{ 'selected' if form.frequency == 'monthly' }}>Monthly</option>
+        <option value="weekly" {{ 'selected' if form.frequency == 'weekly' }}>Weekly</option>
+      </select>
+      {{ field_error(errors, 'frequency') }}
+    </label>
+    <label>Billing day
+      <select name="billing_day" id="billing_day" data-value="{{ form.billing_day }}" class="{{ 'invalid' if errors.billing_day }}"></select>
+      {{ field_error(errors, 'billing_day') }}
+    </label>
+    <label>Starts on
+      <input type="date" name="start_date" value="{{ form.start_date }}">
+      {{ field_error(errors, 'start_date') }}
+    </label>
+  </div>
+  <div class="actions"><button class="btn btn-primary">Save recurring expense</button></div>
+</form>
+
+<script>
+  // Billing-day choices depend on frequency: day of month (1-31) or weekday.
+  (function () {
+    var freq = document.getElementById('frequency');
+    var day = document.getElementById('billing_day');
+    var weekdays = {{ WEEKDAY_NAMES|tojson }};
+    function fill() {
+      var current = day.value || day.dataset.value;
+      day.innerHTML = '';
+      if (freq.value === 'weekly') {
+        weekdays.forEach(function (name, i) { day.add(new Option(name, i)); });
+      } else {
+        for (var d = 1; d <= 31; d++) { day.add(new Option(d === 31 ? '31 (last day)' : String(d), d)); }
+      }
+      if ([].some.call(day.options, function (o) { return o.value === String(current); })) { day.value = current; }
+    }
+    freq.addEventListener('change', function () { day.dataset.value = ''; fill(); });
+    fill();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_macros.html" import type_pill %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Transactions</h1>
+    <p class="muted">{{ rows|length }} shown{% if filters.month %} for {{ filters.month|month_label }}{% endif %}.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('export_csv', **filters) }}">⬇ Export CSV</a>
+    <a class="btn btn-primary" href="{{ url_for('new_transaction') }}">＋ Add</a>
+  </div>
+</div>
+
+<form method="get" class="card filters">
+  <label>Month
+    <select name="month" data-autosubmit>
+      <option value="">All months</option>
+      {% for m in months %}<option value="{{ m }}" {{ 'selected' if m == filters.month }}>{{ m|month_label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Category
+    <select name="category" data-autosubmit>
+      <option value="">All categories</option>
+      {% for c in CATEGORIES %}<option {{ 'selected' if c == filters.category }}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Type
+    <select name="type" data-autosubmit>
+      <option value="">Income &amp; expenses</option>
+      {% for t in TRANSACTION_TYPES %}<option value="{{ t }}" {{ 'selected' if t == filters.type }}>{{ t|capitalize }}</option>{% endfor %}
+    </select>
+  </label>
+  <noscript><button class="btn">Filter</button></noscript>
+  {% if filters.month or filters.category or filters.type %}<a class="link" href="{{ url_for('transactions') }}">Clear filters</a>{% endif %}
+</form>
+
+<section class="stats">
+  <div class="stat"><span class="stat-label">Income</span><span class="stat-value">{{ income|money }}</span></div>
+  <div class="stat"><span class="stat-label">Expenses</span><span class="stat-value">{{ expense|money }}</span></div>
+  <div class="stat {{ 'neg' if income - expense < 0 }}"><span class="stat-label">Net</span><span class="stat-value">{{ (income - expense)|money }}</span></div>
+</section>
+
+<section class="card">
+  {% if rows %}
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        {% for t in rows %}
+        <tr>
+          <td class="nowrap">{{ t.date }}</td>
+          <td>{{ t.category }} {% if t.recurring_id %}<span title="Logged from a recurring expense">🔁</span>{% endif %}</td>
+          <td class="muted">{{ t.note }}</td>
+          <td class="num amount amount-{{ t.type }}">{{ '+' if t.type == 'income' else '−' }}{{ t.amount|money }}
+            {% if t.original_amount is not none %}<span class="orig">{{ t.currency }} {{ '{:,.2f}'.format(t.original_amount) }}</span>{% endif %}</td>
+          <td class="row-actions">
+            <a class="btn btn-sm" href="{{ url_for('edit_transaction', transaction_id=t.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('delete_transaction', transaction_id=t.id) }}" data-confirm="Delete this transaction?">
+              <button class="btn btn-sm btn-danger" aria-label="Delete transaction {{ t.id }}">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No transactions match these filters.</p>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Summary by category</h2>
+    {% if by_category or by_category_income %}
+    <table class="table">
+      <thead><tr><th>Category</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        {% for c, amt in by_category_income.items() %}<tr><td>{{ c }} <span class="muted">(income)</span></td><td class="num">{{ amt|money }}</td></tr>{% endfor %}
+        {% for c, amt in by_category.items() %}<tr><td>{{ c }}</td><td class="num">{{ amt|money }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">Nothing to summarise.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Expenses by month &amp; category</h2>
+    {% if category_table %}
+      {% for m, cats in category_table.items() %}
+        <details {{ 'open' if loop.first }}>
+          <summary><strong>{{ m|month_label }}</strong> · {{ cats.values()|sum|money }}</summary>
+          <table class="table compact"><tbody>
+            {% for c, amt in cats|dictsort(by='value', reverse=true) %}<tr><td>{{ c }}</td><td class="num">{{ amt|money }}</td></tr>{% endfor %}
+          </tbody></table>
+        </details>
+      {% endfor %}
+    {% else %}<p class="muted">No expenses to summarise.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

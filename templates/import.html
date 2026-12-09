@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import run_status, stage_table, reject_table %}
+{% block title %}Import CSV{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Import &amp; export</h1>
+    <p class="muted">Bring in transactions from a spreadsheet or bank export. Every upload goes through the
+      <a href="{{ url_for('pipeline_page') }}">processing pipeline</a>.</p>
+  </div>
+  <a class="btn" href="{{ url_for('export_csv') }}">⬇ Export all as CSV</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="card form" data-busy="Importing…">
+  <h2>Upload a CSV file</h2>
+  <p>Required columns: <code>date</code>, <code>type</code>, <code>category</code>, <code>amount</code>.
+     Optional: <code>note</code>, <code>currency</code> (blank = PHP; foreign amounts are converted with today's rate).
+     Dates use <code>YYYY-MM-DD</code>; type is <code>income</code> or <code>expense</code>.
+     <a href="{{ url_for('sample_csv') }}">Download a sample file</a>.</p>
+  <label class="sr-only" for="file">CSV file</label>
+  <input type="file" id="file" name="file" accept=".csv,text/csv" required>
+  <p class="muted">Invalid rows are skipped and listed with their line number. Rows identical to saved transactions are not imported twice.</p>
+  <div class="actions"><button class="btn btn-primary" type="submit">Import</button></div>
+</form>
+
+{% if result %}
+<section class="card">
+  <div class="card-head">
+    <h2>Import report · {{ result.source }}</h2>
+    {{ run_status(result.status) }}
+  </div>
+  <section class="stats">
+    <div class="stat"><span class="stat-label">Rows read</span><span class="stat-value">{{ result.records_in }}</span></div>
+    <div class="stat"><span class="stat-label">Imported</span><span class="stat-value">{{ result.records_out }}</span></div>
+    <div class="stat {{ 'neg' if result.rejected }}"><span class="stat-label">Rejected</span><span class="stat-value">{{ result.rejected }}</span></div>
+    <div class="stat"><span class="stat-label">Time</span><span class="stat-value">{{ '%.0f'|format(result.duration_ms) }} ms</span></div>
+  </section>
+  <p>{{ result.message }}</p>
+  {{ stage_table(result.stages) }}
+  {{ reject_table(result.rejects) }}
+  <div class="actions">
+    <a class="btn" href="{{ url_for('transactions') }}">View transactions</a>
+    {% if result.id %}<a class="btn" href="{{ url_for('pipeline_page', run=result.id) }}">Open on the Pipeline page</a>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
