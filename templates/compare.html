@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}AI Slop vs. Engineered{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>AI Slop vs. Properly Engineered System</h1>
+    <p class="muted">Section 9 comparison: unreviewed single-prompt AI prototype (<code>ai-slop/</code>, never deployed) vs. our engineered Flask system.</p>
+  </div>
+  {% if user %}
+    <a class="btn" href="{{ url_for('pipeline_page') }}">View live pipeline</a>
+  {% endif %}
+</div>
+
+<section class="card">
+  <h2>1. UI/UX before and after (Desktop · 1280 px)</h2>
+  <div class="grid-2">
+    <div>
+      <p><span class="badge badge-over">Before — AI slop</span> Generic purple gradient, fake <code>$12,450.00</code> placeholder data, dead <code>href="#"</code> buttons, low-contrast labels.</p>
+      <a href="{{ url_for('static', filename='screenshots/slop-dashboard-desktop.png') }}" target="_blank" rel="noopener">
+        <img src="{{ url_for('static', filename='screenshots/slop-dashboard-desktop.png') }}" alt="Unreviewed AI slop desktop dashboard" style="width:100%; border:1px solid var(--border); border-radius:10px;">
+      </a>
+    </div>
+    <div>
+      <p><span class="badge badge-ok">After — Engineered</span> Real PHP totals, 80%/100% budget alerts, Matplotlib charts with table views, recurring bill prompts, clear hierarchy.</p>
+      <a href="{{ url_for('static', filename='screenshots/dashboard-desktop.png') }}" target="_blank" rel="noopener">
+        <img src="{{ url_for('static', filename='screenshots/dashboard-desktop.png') }}" alt="Engineered desktop dashboard" style="width:100%; border:1px solid var(--border); border-radius:10px;">
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>2. UI/UX before and after (Phone · 390 px)</h2>
+  <div class="grid-2">
+    <div>
+      <p><span class="badge badge-over">Before — AI slop</span> Missing <code>viewport</code> meta tag and fixed <code>min-width: 1120px</code> forces horizontal overflow and tiny unreadable text on phones.</p>
+      <a href="{{ url_for('static', filename='screenshots/slop-dashboard-phone.png') }}" target="_blank" rel="noopener">
+        <img src="{{ url_for('static', filename='screenshots/slop-dashboard-phone.png') }}" alt="Unreviewed AI slop phone dashboard breaking layout" style="max-width:320px; width:100%; border:1px solid var(--border); border-radius:10px;">
+      </a>
+    </div>
+    <div>
+      <p><span class="badge badge-ok">After — Engineered</span> Mobile-first CSS grid stacks stat cards 2×2, wraps navigation cleanly, and adds a mobile quick-add button.</p>
+      <a href="{{ url_for('static', filename='screenshots/dashboard-phone.png') }}" target="_blank" rel="noopener">
+        <img src="{{ url_for('static', filename='screenshots/dashboard-phone.png') }}" alt="Engineered mobile-first phone dashboard" style="max-width:320px; width:100%; border:1px solid var(--border); border-radius:10px;">
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>3. Feature before and after: CSV import &amp; cleaning</h2>
+  <div class="grid-2">
+    <div class="alert alert-over">
+      <strong>Before (<code>ai-slop/app.py</code>)</strong>
+      <ul>
+        <li><code>clean_transactions()</code> copies raw CSV dicts without checking types, ranges, or dates.</li>
+        <li>Imports all 15 rows from <code>malformed_transactions.csv</code> (including negative amounts, impossible dates, bad currencies, and duplicates).</li>
+        <li>Stores records in an unauthenticated global list with no rollback or run log.</li>
+      </ul>
+    </div>
+    <div class="alert alert-warning" style="background: var(--ok-soft); border-color: #b7dfc3;">
+      <strong>After (<code>pipeline/</code> package)</strong>
+      <ul>
+        <li>6 stage classes overriding <code>PipelineStage.run()</code>: Acquire → Validate → Clean → Process → Store → Report.</li>
+        <li>Rejects the 13 invalid/duplicate rows with exact line numbers and reasons; saves only the 2 valid rows in one atomic SQLite transaction.</li>
+        <li>Records stage timings in <code>pipeline_stage_logs</code>, writes a JSON report, and logs to <code>logs/pipeline.log</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>4. Engineering comparison</h2>
+  <div class="table-scroll">
+    <table class="table">
+      <thead>
+        <tr><th>Dimension</th><th>AI slop (<code>ai-slop/</code>)</th><th>Engineered system</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Code structure</strong></td><td>Single flat <code>app.py</code> mixing routes, fake data, and CSV logic.</td><td>Modular packages: <code>models/</code>, <code>pipeline/</code>, <code>services/</code>, <code>scripts/</code>, <code>api.py</code>, <code>app.py</code>.</td></tr>
+        <tr><td><strong>Readability</strong></td><td>Generic placeholder names (<code>John Doe</code>, <code>FAKE_TRANSACTIONS</code>), magic numbers.</td><td>Focused functions, type-checked boundaries, docstrings naming syllabus topics and why-comments.</td></tr>
+        <tr><td><strong>Validation</strong></td><td>None; accepts negative amounts, impossible dates, and unknown categories.</td><td>Shared <code>validation.py</code> rules and <code>ValidateStage</code> collecting field errors and rejecting bad rows.</td></tr>
+        <tr><td><strong>Error handling</strong></td><td>No <code>try/except</code>; crashes on malformed uploads or returns <code>200</code> on bad JSON.</td><td>Custom exceptions (<code>errors.py</code>), JSON <code>{"error": ...}</code> handler (400/401/403/404/409/503), stale-rate fallback.</td></tr>
+        <tr><td><strong>Security</strong></td><td>Hard-coded <code>secret_key</code>, no login, no roles, no per-user isolation.</td><td><code>.env</code> secrets, scrypt password hashing, HttpOnly/SameSite session cookies, <code>WHERE user_id = ?</code> everywhere.</td></tr>
+        <tr><td><strong>Accessibility</strong></td><td>Low-contrast muted labels (<code>#c4c2d4</code> on white), dead <code>href="#"</code> buttons, no landmarks.</td><td>Skip-to-content link, semantic landmarks, <code>aria-current</code>, accessible form labels, high-contrast status badges.</td></tr>
+        <tr><td><strong>Responsiveness</strong></td><td>No viewport meta tag; fixed <code>min-width: 1120px</code> overflows on phones.</td><td>Mobile-first CSS (<code>static/style.css</code>) with breakpoints at 640 px and 820 px plus scrollable tables.</td></tr>
+        <tr><td><strong>Performance</strong></td><td>Rebuilds fake list in memory; no rate caching for external calls.</td><td>SQLite WAL mode with indexes, 6-hour Frankfurter rate cache, single-transaction batch CSV inserts.</td></tr>
+        <tr><td><strong>Tests</strong></td><td>0 tests; fails 4/4 checks in <code>ai-slop/test_slop_comparison.py</code> (no 401, no 400, 15/15 bad CSV rows imported, no viewport).</td><td>Full <code>unittest</code> suite in <code>tests/</code> covering pipeline stages, models, exceptions, REST API, routes, and mocked external APIs.</td></tr>
+        <tr><td><strong>Documentation</strong></td><td>None.</td><td>17-section <code>README.md</code>, Mermaid pipeline diagram (<code>docs/pipeline.md</code>), interactive <code>/architecture</code> page, and <code>.env.example</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>5. Automated test proof</h2>
+  <p>Running <code>python -m unittest ai-slop/test_slop_comparison.py -v</code> executes the same four core engineering assertions against both versions (output saved in <code>docs/slop-test-results.txt</code>):</p>
+  <ul>
+    <li><strong>Engineered system:</strong> 4 / 4 checks pass (returns <code>401</code> without login, rejects negative amount with <code>400</code>, imports 2 valid rows and rejects 13 bad/duplicate rows, includes mobile viewport and no dead <code>#</code> links).</li>
+    <li><strong>AI slop version:</strong> 4 / 4 checks fail (returns <code>200</code> with no auth, accepts negative/bad JSON with <code>200</code>, imports all 15 malformed/duplicate rows, omits mobile viewport and uses dead links).</li>
+  </ul>
+</section>
+{% endblock %}
