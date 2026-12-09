@@ -2,9 +2,8 @@
 
 Track income and expenses, get warned before you overspend, and see where your money goes. ELEC4 (Python) case study **CS-08**.
 
-**Live URL:** _TODO: add the Render URL after deploying_ · **Architecture:** [`/architecture`](docs/architecture.html) · **Compare:** `/compare` · **Pipeline:** [docs/pipeline.md](docs/pipeline.md)
+**Live URL:**(https://budget-analyzer-1j3a.onrender.com/) · **Architecture:** [`/architecture`](docs/architecture.html) · **Compare:** `/compare` · **Pipeline:** [docs/pipeline.md](docs/pipeline.md)
 
-> Sections marked **TODO** still need your group's own input (live Render URL, test-run screenshot, and member names/GitHub usernames).
 
 ---
 
@@ -198,7 +197,7 @@ How it is called (`services/currency.py`): only from the server, with a 5-second
 ## 10. Installation and run
 
 ```bash
-git clone <your repo URL>
+git clone https://github.com/Kupalaran/Personal-Budget-and-Expense-Analyzer.git
 cd "Personal Budget and Expense Analyzer"
 python -m venv .venv
 .venv\Scripts\activate            # Windows (PowerShell: .venv\Scripts\Activate.ps1)
@@ -372,7 +371,7 @@ python -m unittest discover -s tests -v 2> docs/test-results.txt   # save the ou
 4. Environment: `SECRET_KEY` (generated), `SEED_DEMO=1`, `CURRENCY_SYMBOL=₱`. Python version comes from `.python-version`.
 5. Open the URL, sign in as `admin01`, and test the main workflow, a USD transaction and an import.
 
-**Free-tier limits:** the service sleeps after 15 minutes without traffic and takes about a minute to wake, so open the URL a few minutes before presenting. The free plan has no permanent disk, so the SQLite file is reset on every restart or deploy; `SEED_DEMO=1` re-creates the sample users and data automatically, but accounts made during a demo disappear after a restart. `--preload` makes the seed run once before the workers start. **TODO:** record any other limits you hit.
+**Free-tier limits:** the service sleeps after 15 minutes without traffic and takes about a minute to wake, so open the URL a few minutes before presenting. The free plan has no permanent disk, so the SQLite file is reset on every restart or deploy; `SEED_DEMO=1` re-creates the sample users and data automatically, but accounts made during a demo disappear after a restart. `--preload` makes the seed run once before the workers start.
 
 ## 15. AI slop vs. engineered comparison
 
@@ -421,11 +420,12 @@ Output saved in [docs/slop-test-results.txt](docs/slop-test-results.txt):
 |---|---|
 | Claude Code (Anthropic) | Restructuring the app to the ELEC4 guide: user accounts and roles, the `models/`, `pipeline/` and `services/` packages, the REST API, the Frankfurter integration, the unittest suite, the architecture page and initial README. |
 | Google Antigravity | Auditing against the ELEC4 guide, seeding the local database, creating the `ai-slop/` comparison baseline and test proof, adding `/compare`, fixing mobile header wrapping, and capturing desktop/phone screenshots. |
-| _add others if any_ | |
-
-## 17. Contributors — TODO
 
 
-| Name   | GitHub username |
-|--------|-----------------|
-| ACE | Kupalaran       |
+## 17. Contributors
+
+| Name | GitHub username | Role |
+|---|---|---|
+| ACE PACOPAC| Kupalaran | Core Flask app, SQLite layer, OOP models, seeding & deployment |
+| AIRISH DHYN CASTILLO| dhyncas | Processing pipeline, Frankfurter API, REST API & unit tests |
+| ANTONTIO CELESTE | Skyyy001 | Analytics & recursion, UI/CSS, architecture page & AI slop comparison |
