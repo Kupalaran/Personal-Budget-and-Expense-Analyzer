@@ -1,0 +1,16 @@
+date,type,category,amount,note,currency
+2026-12-01,income,Salary/Allowance,8000,Valid row,PHP
+2026-12-02,expense,Food,abc,Amount is not a number,PHP
+2026-13-40,expense,Food,100,Impossible date,PHP
+2026-12-03,refund,Food,100,Unknown type,PHP
+2026-12-04,expense,Shopping,300,Unknown category,PHP
+2026-12-05,expense,Food,-50,Negative amount,PHP
+2026-12-06,expense,Food,120,Too,many,values
+2026-12-07,expense
+2026-12-08,expense,Transport,60,Valid row,PHP
+2026-12-08,expense,Transport,60,Valid row,PHP
+1999-12-31,expense,Food,80,Date before 2000,PHP
+2026-12-09,expense,Food,10,Unsupported currency,XYZ
+2026-12-10,expense,Food,0,Zero amount,PHP
+2026-12-11,expense,,50,Missing category,PHP
+,expense,Food,50,Missing date,PHP
