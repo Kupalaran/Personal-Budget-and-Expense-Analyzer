@@ -1,0 +1,200 @@
+﻿.\.venv\Scripts\python.exe : test_category_breakdown_sorted 
+(test_analytics.AggregationTests.test_category_breakdown_sorted) ... ok
+At line:1 char:279
++ ...  --offline; .\.venv\Scripts\python.exe -m unittest discover -s tests  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_category_b..._sorted) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_category_month_table (test_analytics.AggregationTests.test_category_month_table) ... ok
+test_month_totals (test_analytics.AggregationTests.test_month_totals) ... ok
+test_monthly_summary_zero_fills (test_analytics.AggregationTests.test_monthly_summary_zero_fills) ... ok
+test_savings_rate_handles_zero_income (test_analytics.AggregationTests.test_savings_rate_handles_zero_income) ... ok
+test_trend_chart_returns_png (test_analytics.AggregationTests.test_trend_chart_returns_png) ... ok
+test_category_chart_returns_png (test_analytics.ChartTests.test_category_chart_returns_png) ... ok
+test_charts_return_none_without_data (test_analytics.ChartTests.test_charts_return_none_without_data) ... ok
+test_png_to_data_uri_and_save (test_analytics.ChartTests.test_png_to_data_uri_and_save) ... ok
+test_budget_alerts_worst_first (test_analytics.PureFunctionTests.test_budget_alerts_worst_first) ... ok
+test_budget_status_over_limit_caps_bar (test_analytics.PureFunctionTests.test_budget_status_over_limit_caps_bar) ... ok
+test_budget_status_per_category_and_overall 
+(test_analytics.PureFunctionTests.test_budget_status_per_category_and_overall) ... ok
+test_classify_usage_thresholds (test_analytics.PureFunctionTests.test_classify_usage_thresholds) ... ok
+test_empty_dataframe_has_columns (test_analytics.PureFunctionTests.test_empty_dataframe_has_columns) ... ok
+test_last_n_months_crosses_year (test_analytics.PureFunctionTests.test_last_n_months_crosses_year) ... ok
+test_safe_percent (test_analytics.PureFunctionTests.test_safe_percent) ... ok
+test_base_case_leaf (test_analytics.RecursionTests.test_base_case_leaf) ... ok
+test_needs_wants_report (test_analytics.RecursionTests.test_needs_wants_report) ... ok
+test_nested_groups_add_up (test_analytics.RecursionTests.test_nested_groups_add_up) ... ok
+test_admin_endpoints (test_api.AdminApiTests.test_admin_endpoints) ... ok
+test_member_gets_403 (test_api.AdminApiTests.test_member_gets_403) ... ok
+test_login_wrong_password (test_api.ApiAuthTests.test_login_wrong_password) ... ok
+test_register_errors (test_api.ApiAuthTests.test_register_errors) ... ok
+test_register_login_me_logout (test_api.ApiAuthTests.test_register_login_me_logout) ... ok
+test_unauthenticated_requests_get_401_json (test_api.ApiAuthTests.test_unauthenticated_requests_get_401_json) ... ok
+test_budgets (test_api.OtherResourceApiTests.test_budgets) ... ok
+test_pipeline_runs (test_api.OtherResourceApiTests.test_pipeline_runs) ... ok
+test_rates_and_convert (test_api.OtherResourceApiTests.test_rates_and_convert) ... ok
+test_recurring (test_api.OtherResourceApiTests.test_recurring) ... ok
+test_summary (test_api.OtherResourceApiTests.test_summary) ... ok
+test_unknown_endpoint_and_method_are_json (test_api.OtherResourceApiTests.test_unknown_endpoint_and_method_are_json) 
+... ok
+test_bad_query_parameters (test_api.TransactionApiTests.test_bad_query_parameters) ... ok
+test_cannot_see_other_users_rows (test_api.TransactionApiTests.test_cannot_see_other_users_rows) ... ok
+test_crud_cycle (test_api.TransactionApiTests.test_crud_cycle) ... ok
+test_currency_outage_returns_friendly_error (test_api.TransactionApiTests.test_currency_outage_returns_friendly_error) 
+... ok
+test_foreign_currency_is_converted (test_api.TransactionApiTests.test_foreign_currency_is_converted) ... ok
+test_validation_errors_use_one_format (test_api.TransactionApiTests.test_validation_errors_use_one_format) ... ok
+test_export_roundtrip_escapes_commas_and_quotes 
+(test_csv_utils.ExportTests.test_export_roundtrip_escapes_commas_and_quotes) ... ok
+test_write_and_read_file (test_csv_utils.ExportTests.test_write_and_read_file) ... ok
+test_write_to_bad_folder_raises (test_csv_utils.ExportTests.test_write_to_bad_folder_raises) ... ok
+test_bom_and_messy_headers (test_csv_utils.ReadTests.test_bom_and_messy_headers) ... ok
+test_decode_rejects_binary_and_empty (test_csv_utils.ReadTests.test_decode_rejects_binary_and_empty) ... ok
+test_malformed_files_raise (test_csv_utils.ReadTests.test_malformed_files_raise) ... ok
+test_read_missing_file_raises (test_csv_utils.ReadTests.test_read_missing_file_raises) ... ok
+test_structural_errors_reported_with_line_numbers 
+(test_csv_utils.ReadTests.test_structural_errors_reported_with_line_numbers) ... ok
+test_fixed_rates_both_directions (test_currency.FixedProviderTests.test_fixed_rates_both_directions) ... ok
+test_interface_must_be_implemented (test_currency.FixedProviderTests.test_interface_must_be_implemented) ... ok
+test_convert_success (test_currency.FrankfurterTests.test_convert_success) ... ok
+test_http_error_and_bad_json (test_currency.FrankfurterTests.test_http_error_and_bad_json) ... ok
+test_missing_target_currency (test_currency.FrankfurterTests.test_missing_target_currency) ... ok
+test_rate_limit_is_not_retried (test_currency.FrankfurterTests.test_rate_limit_is_not_retried) ... ok
+test_rates_are_cached (test_currency.FrankfurterTests.test_rates_are_cached) ... ok
+test_retry_succeeds_on_second_attempt (test_currency.FrankfurterTests.test_retry_succeeds_on_second_attempt) ... ok
+test_same_currency_needs_no_call (test_currency.FrankfurterTests.test_same_currency_needs_no_call) ... ok
+test_stale_cache_used_when_api_fails (test_currency.FrankfurterTests.test_stale_cache_used_when_api_fails) ... ok
+test_timeout_is_retried_then_raises (test_currency.FrankfurterTests.test_timeout_is_retried_then_raises) ... ok
+test_budget_must_be_positive (test_db.BudgetAndRecurringTests.test_budget_must_be_positive) ... ok
+test_budgets_upsert_order_and_isolation (test_db.BudgetAndRecurringTests.test_budgets_upsert_order_and_isolation) ... 
+ok
+test_clear_user_data_keeps_account_and_others 
+(test_db.BudgetAndRecurringTests.test_clear_user_data_keeps_account_and_others) ... ok
+test_recurring_crud (test_db.BudgetAndRecurringTests.test_recurring_crud) ... ok
+test_save_and_read_run (test_db.PipelineLogTests.test_save_and_read_run) ... ok
+test_connect_creates_missing_folder (test_db.SchemaTests.test_connect_creates_missing_folder) ... ok
+test_old_single_user_database_is_upgraded (test_db.SchemaTests.test_old_single_user_database_is_upgraded) ... ok
+test_schema_init_is_idempotent (test_db.SchemaTests.test_schema_init_is_idempotent) ... ok
+test_add_get_update_delete (test_db.TransactionTests.test_add_get_update_delete) ... ok
+test_constraints_raise_database_error (test_db.TransactionTests.test_constraints_raise_database_error) ... ok
+test_list_filters_and_paging (test_db.TransactionTests.test_list_filters_and_paging) ... ok
+test_users_cannot_touch_each_others_rows (test_db.TransactionTests.test_users_cannot_touch_each_others_rows) ... ok
+test_add_and_find_user_case_insensitive (test_db.UserTests.test_add_and_find_user_case_insensitive) ... ok
+test_bad_role_rejected (test_db.UserTests.test_bad_role_rejected) ... ok
+test_duplicate_username_raises (test_db.UserTests.test_duplicate_username_raises) ... ok
+test_list_count_disable_and_delete_cascade (test_db.UserTests.test_list_count_disable_and_delete_cascade) ... ok
+test_category_budget_vs_overall (test_models.BudgetTests.test_category_budget_vs_overall) ... ok
+test_zero_limit_does_not_divide_by_zero (test_models.BudgetTests.test_zero_limit_does_not_divide_by_zero) ... ok
+test_base_class_is_abstract (test_models.RecurringRuleTests.test_base_class_is_abstract) ... ok
+test_from_dict_picks_subclass (test_models.RecurringRuleTests.test_from_dict_picks_subclass) ... ok
+test_amount_setter_validates (test_models.TransactionTests.test_amount_setter_validates) ... ok
+test_base_class_cannot_compute_sign (test_models.TransactionTests.test_base_class_cannot_compute_sign) ... ok
+test_signed_amount_is_polymorphic (test_models.TransactionTests.test_signed_amount_is_polymorphic) ... ok
+test_unknown_type_and_round_trip (test_models.TransactionTests.test_unknown_type_and_round_trip) ... ok
+test_check_password (test_models.UserTests.test_check_password) ... ok
+test_from_row_picks_subclass (test_models.UserTests.test_from_row_picks_subclass) ... ok
+test_overridden_permissions (test_models.UserTests.test_overridden_permissions) ... ok
+test_password_hash_is_private (test_models.UserTests.test_password_hash_is_private) ... ok
+test_boundary_one_row_and_rate_outage (test_pipeline.AcquireTests.test_boundary_one_row_and_rate_outage) ... ok
+test_negative_missing_column_fails_stage (test_pipeline.AcquireTests.test_negative_missing_column_fails_stage) ... ok
+test_positive_reads_rows_and_fetches_rates_once 
+(test_pipeline.AcquireTests.test_positive_reads_rows_and_fetches_rates_once) ... ok
+test_reads_file_from_disk (test_pipeline.AcquireTests.test_reads_file_from_disk) ... ok
+test_boundary_foreign_rows_compare_original_amount 
+(test_pipeline.CleanTests.test_boundary_foreign_rows_compare_original_amount) ... ok
+test_negative_drops_duplicates_in_file_and_database 
+(test_pipeline.CleanTests.test_negative_drops_duplicates_in_file_and_database) ... ok
+test_positive_keeps_unique_rows_and_fills_notes 
+(test_pipeline.CleanTests.test_positive_keeps_unique_rows_and_fills_notes) ... ok
+test_cli_runs_for_existing_user (test_pipeline.CommandLineTests.test_cli_runs_for_existing_user) ... ok
+test_cli_unknown_user (test_pipeline.CommandLineTests.test_cli_unknown_user) ... ok
+test_boundary_amount_too_small_after_conversion 
+(test_pipeline.ProcessTests.test_boundary_amount_too_small_after_conversion) ... ok
+test_negative_missing_rate_rejects_row (test_pipeline.ProcessTests.test_negative_missing_rate_rejects_row) ... ok
+test_positive_converts_and_builds_objects (test_pipeline.ProcessTests.test_positive_converts_and_builds_objects) ... ok
+test_custom_stage_list (test_pipeline.RunnerTests.test_custom_stage_list) ... ok
+test_failed_stage_skips_the_rest (test_pipeline.RunnerTests.test_failed_stage_skips_the_rest) ... ok
+test_full_run_on_sample_file (test_pipeline.RunnerTests.test_full_run_on_sample_file) ... ok
+test_malformed_file_rejects_rows_with_line_numbers 
+(test_pipeline.RunnerTests.test_malformed_file_rejects_rows_with_line_numbers) ... ok
+test_stage_base_class_and_custom_exceptions (test_pipeline.RunnerTests.test_stage_base_class_and_custom_exceptions) 
+... ok
+test_report_can_be_switched_off (test_pipeline.StoreAndReportTests.test_report_can_be_switched_off) ... ok
+test_report_writes_json_file (test_pipeline.StoreAndReportTests.test_report_writes_json_file) ... ok
+test_store_boundary_nothing_to_save (test_pipeline.StoreAndReportTests.test_store_boundary_nothing_to_save) ... ok
+test_store_negative_rolls_back_everything 
+(test_pipeline.StoreAndReportTests.test_store_negative_rolls_back_everything) ... ok
+test_store_positive (test_pipeline.StoreAndReportTests.test_store_positive) ... ok
+test_boundary_dates (test_pipeline.ValidateTests.test_boundary_dates) ... ok
+test_negative_rejects_with_reason (test_pipeline.ValidateTests.test_negative_rejects_with_reason) ... ok
+test_positive (test_pipeline.ValidateTests.test_positive) ... ok
+test_apply_only_due_then_no_duplicates (test_recurring.ApplyTests.test_apply_only_due_then_no_duplicates) ... ok
+test_apply_single_rule (test_recurring.ApplyTests.test_apply_single_rule) ... ok
+test_paused_rules_and_other_users_are_ignored 
+(test_recurring.ApplyTests.test_paused_rules_and_other_users_are_ignored) ... ok
+test_pending_marks_due_and_upcoming (test_recurring.ApplyTests.test_pending_marks_due_and_upcoming) ... ok
+test_unique_index_blocks_duplicate_insert (test_recurring.ApplyTests.test_unique_index_blocks_duplicate_insert) ... ok
+test_weekly_apply_whole_month (test_recurring.ApplyTests.test_weekly_apply_whole_month) ... ok
+test_due_dates_respect_start_date (test_recurring.DueDateTests.test_due_dates_respect_start_date) ... ok
+test_monthly_due_date_clamped_to_month_end (test_recurring.DueDateTests.test_monthly_due_date_clamped_to_month_end) 
+... ok
+test_validate_recurring (test_recurring.DueDateTests.test_validate_recurring) ... ok
+test_weekly_due_dates (test_recurring.DueDateTests.test_weekly_due_dates) ... ok
+test_admin_manages_users (test_routes.AdminPageTests.test_admin_manages_users) ... ok
+test_member_cannot_open_admin_pages (test_routes.AdminPageTests.test_member_cannot_open_admin_pages) ... ok
+test_login_redirects_to_next_but_not_off_site 
+(test_routes.AuthPageTests.test_login_redirects_to_next_but_not_off_site) ... ok
+test_login_success_wrong_password_and_disabled 
+(test_routes.AuthPageTests.test_login_success_wrong_password_and_disabled) ... ok
+test_logout_and_deleted_user_session (test_routes.AuthPageTests.test_logout_and_deleted_user_session) ... ok
+test_pages_require_sign_in (test_routes.AuthPageTests.test_pages_require_sign_in) ... ok
+test_register_new_user_then_use_app (test_routes.AuthPageTests.test_register_new_user_then_use_app) ... ok
+test_register_validation_and_duplicate (test_routes.AuthPageTests.test_register_validation_and_duplicate) ... ok
+test_import_failures (test_routes.ImportAndPipelinePageTests.test_import_failures) ... ok
+test_import_success_with_report (test_routes.ImportAndPipelinePageTests.test_import_success_with_report) ... ok
+test_pipeline_page_runs_and_shows_last_run 
+(test_routes.ImportAndPipelinePageTests.test_pipeline_page_runs_and_shows_last_run) ... ok
+test_sample_csv_download_imports_cleanly 
+(test_routes.ImportAndPipelinePageTests.test_sample_csv_download_imports_cleanly) ... ok
+test_all_pages_render_with_demo_data (test_routes.PageTests.test_all_pages_render_with_demo_data) ... ok
+test_budget_rejects_bad_input_and_delete (test_routes.PageTests.test_budget_rejects_bad_input_and_delete) ... ok
+test_budget_set_and_warning_on_dashboard (test_routes.PageTests.test_budget_set_and_warning_on_dashboard) ... ok
+test_create_transaction_in_pesos_and_foreign_currency 
+(test_routes.PageTests.test_create_transaction_in_pesos_and_foreign_currency) ... ok
+test_create_transaction_validation_errors (test_routes.PageTests.test_create_transaction_validation_errors) ... ok
+test_demo_load_and_clear_only_touch_own_data (test_routes.PageTests.test_demo_load_and_clear_only_touch_own_data) ... 
+ok
+test_edit_and_delete_transaction (test_routes.PageTests.test_edit_and_delete_transaction) ... ok
+test_empty_dashboard_shows_welcome (test_routes.PageTests.test_empty_dashboard_shows_welcome) ... ok
+test_export_csv_filtered (test_routes.PageTests.test_export_csv_filtered) ... ok
+test_invalid_month_query_is_ignored (test_routes.PageTests.test_invalid_month_query_is_ignored) ... ok
+test_other_users_rows_are_404 (test_routes.PageTests.test_other_users_rows_are_404) ... ok
+test_recurring_add_apply_toggle_delete (test_routes.PageTests.test_recurring_add_apply_toggle_delete) ... ok
+test_recurring_invalid_form (test_routes.PageTests.test_recurring_invalid_form) ... ok
+test_transactions_filter (test_routes.PageTests.test_transactions_filter) ... ok
+test_cli_commands (test_routes.StartupAndCliTests.test_cli_commands) ... ok
+test_seed_on_startup (test_routes.StartupAndCliTests.test_seed_on_startup) ... ok
+test_command_line (test_seed.SeedTests.test_command_line) ... ok
+test_people_names_are_unique_and_made_up (test_seed.SeedTests.test_people_names_are_unique_and_made_up) ... ok
+test_seed_all_creates_each_role_with_data (test_seed.SeedTests.test_seed_all_creates_each_role_with_data) ... ok
+test_seed_user_data_is_repeatable_and_per_user (test_seed.SeedTests.test_seed_user_data_is_repeatable_and_per_user) 
+... ok
+test_password_problems (test_validation.AccountValidationTests.test_password_problems) ... ok
+test_username_rules (test_validation.AccountValidationTests.test_username_rules) ... ok
+test_validate_registration (test_validation.AccountValidationTests.test_validate_registration) ... ok
+test_boundary_smallest_and_largest (test_validation.ParseAmountTests.test_boundary_smallest_and_largest) ... ok
+test_invalid_amounts_raise_value_error (test_validation.ParseAmountTests.test_invalid_amounts_raise_value_error) ... ok
+test_valid_amounts (test_validation.ParseAmountTests.test_valid_amounts) ... ok
+test_parse_category_is_case_insensitive 
+(test_validation.ParseOtherFieldsTests.test_parse_category_is_case_insensitive) ... ok
+test_parse_currency (test_validation.ParseOtherFieldsTests.test_parse_currency) ... ok
+test_parse_date_and_month (test_validation.ParseOtherFieldsTests.test_parse_date_and_month) ... ok
+test_collects_all_errors (test_validation.ValidateTransactionTests.test_collects_all_errors) ... ok
+test_note_length_boundary (test_validation.ValidateTransactionTests.test_note_length_boundary) ... ok
+test_ok_and_cleaned (test_validation.ValidateTransactionTests.test_ok_and_cleaned) ... ok
+
+----------------------------------------------------------------------
+Ran 163 tests in 22.166s
+
+OK
