@@ -1,0 +1,16 @@
+# Optional Render Blueprint: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: budget-analyzer
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "app:create_app()" --preload --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SEED_DEMO
+        value: "1"
+      - key: CURRENCY_SYMBOL
+        value: "₱"
