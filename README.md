@@ -428,4 +428,4 @@ Output saved in [docs/slop-test-results.txt](docs/slop-test-results.txt):
 |---|---|---|
 | ACE PACOPAC| Kupalaran | Core Flask app, SQLite layer, OOP models, seeding & deployment |
 | AIRISH DHYN CASTILLO| dhyncas | Processing pipeline, Frankfurter API, REST API & unit tests |
-| ANTONTIO CELESTE | Skyyy001 | Analytics & recursion, UI/CSS, architecture page & AI slop comparison |
+| ANTONIO CELESTE | Skyyy001 | Analytics & recursion, UI/CSS, architecture page & AI slop comparison |
