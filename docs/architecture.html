@@ -111,7 +111,7 @@
   <div class="layer">
     <div class="layer-title"><h3>Frontend</h3></div>
     <div class="boxes">
-      <div class="box s-live"><strong>Jinja2 pages</strong><small>Dashboard, Transactions, Budgets, Recurring, Import, Pipeline, Users, Sign in / up.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>Jinja2 pages</strong><small>Dashboard, Transactions, Budgets, Recurring, Import, Pipeline, Report, Users, Sign in / up.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>static/style.css</strong><small>Mobile-first CSS, no framework.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>Vanilla JavaScript</strong><small>Live currency preview via GET /api/convert, confirm dialogs, busy buttons.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>Charts</strong><small>Matplotlib PNGs embedded as base64, each with a table view.</small><span class="pill live">Live</span></div>
@@ -125,7 +125,7 @@
       <div class="box s-live"><strong>api.py</strong><small>REST blueprint under /api: auth, transactions, budgets, recurring, summary, rates, pipeline, admin.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>pipeline/</strong><small>Acquire → Validate → Clean → Process → Store → Report stage classes + runner.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>models/</strong><small>User→Member/Admin, Transaction→Income/Expense, Budget→OverallBudget, RecurringRule→Monthly/Weekly.</small><span class="pill live">Live</span></div>
-      <div class="box s-live"><strong>services/</strong><small>auth (scrypt password hashes), currency (Frankfurter client + cache), ledger.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>services/</strong><small>auth (scrypt), currency (Frankfurter), quickchart (QuickChart API), report_email, ledger.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>analytics.py · recurring.py</strong><small>pandas summaries, 50/30/20 recursion, budget alerts; bill schedules.</small><span class="pill live">Live</span></div>
     </div>
   </div>
@@ -146,7 +146,9 @@
       <div class="box s-live"><strong>Frankfurter</strong><small>api.frankfurter.dev/v1 — ECB exchange rates, no key. Used by the form, /api/rates, /api/convert and the Acquire stage.</small><span class="pill live">Live</span></div>
       <div class="box s-simulated"><strong>Fixed sample rates</strong><small>FixedRateProvider stands in for Frankfurter in the seed script, tests and --offline runs.</small><span class="pill simulated">Simulated</span></div>
       <div class="box s-inactive"><strong>Payment provider</strong><small>Not needed: the app records money, it never collects it.</small><span class="pill inactive">Not used</span></div>
-      <div class="box s-planned"><strong>QuickChart</strong><small>Shareable chart images for a monthly report e-mail.</small><span class="pill planned">Planned</span></div>
+      <div class="box s-live"><strong>QuickChart</strong><small>quickchart.io/chart/create — shareable Chart.js PNG URLs for monthly report emails, no key.</small><span class="pill live">Live</span></div>
+      <div class="box s-inactive"><strong>Email delivery (Resend / SMTP)</strong><small>Built in services/report_email.py; defaults to local HTML preview until RESEND_API_KEY or SMTP_HOST is set.</small><span class="pill inactive">Inactive</span></div>
+      <div class="box s-planned"><strong>Scheduled monthly emails</strong><small>Automatic cron dispatch on the 1st of each month (currently triggered on demand on /report).</small><span class="pill planned">Planned</span></div>
     </div>
   </div>
 
@@ -225,7 +227,8 @@
   <div class="card">
     <p><span class="pill live">Live</span> works now · <span class="pill inactive">Inactive</span> deliberately off ·
       <span class="pill simulated">Simulated</span> stand-in data · <span class="pill planned">Planned</span> dashed boxes, not built.</p>
-    <p class="muted">Not built yet: QuickChart report e-mails, password reset, and a persistent hosted database (the free Render disk is wiped on restart,
+    <p class="muted">Not built yet: scheduled automatic monthly emails (currently triggered on demand at <code>/report</code>),
+      password reset, and a persistent hosted database (the free Render disk is wiped on restart,
       so the app re-seeds sample data with <code>SEED_DEMO=1</code>). No payments are collected, so no payment provider is used.</p>
   </div>
 

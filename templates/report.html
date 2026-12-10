@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}Monthly Report{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Monthly QuickChart report</h1>
+    <p class="muted">{{ report.month_name }} summary with a shareable <a href="https://quickchart.io" rel="noopener">QuickChart</a> image ready to email.</p>
+  </div>
+  <form method="get" class="actions inline-form">
+    <label class="sr-only" for="report-month">Month</label>
+    <input type="month" id="report-month" name="month" value="{{ report.month }}" onchange="this.form.submit()">
+    <a class="btn" href="{{ url_for('dashboard', month=report.month) }}">← Dashboard</a>
+  </form>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Send or preview email</h2>
+    {% if report.delivery_mode == 'preview' %}
+      <div class="alert alert-warning">
+        <strong>Preview mode:</strong> no <code>RESEND_API_KEY</code> or <code>SMTP_HOST</code> is set, so sending saves an HTML email file locally instead of sending over the network.
+      </div>
+    {% else %}
+      <p class="muted">Active delivery provider: <strong>{{ report.delivery_mode|upper }}</strong>.</p>
+    {% endif %}
+
+    <form method="post" class="form" novalidate data-busy="Sending…">
+      <input type="hidden" name="month" value="{{ report.month }}">
+      <div class="form-stack">
+        <label>Recipient email
+          <input type="text" inputmode="email" name="email" value="{{ email_input }}" placeholder="you@example.com"
+                 class="{{ 'invalid' if errors.email }}" aria-describedby="email-error">
+          {{ field_error(errors, 'email') }}
+        </label>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">
+          {{ 'Save email preview' if report.delivery_mode == 'preview' else 'Send report email' }}
+        </button>
+      </div>
+    </form>
+
+    {% if delivery and delivery.preview_path %}
+      <p class="hint" style="margin-top:12px;">Saved preview file: <code>{{ delivery.preview_path }}</code></p>
+    {% endif %}
+
+    {% if report.chart_url %}
+      <p class="hint" style="margin-top:12px;">QuickChart URL: <a href="{{ report.chart_url }}" target="_blank" rel="noopener">{{ report.chart_url }}</a></p>
+    {% elif report.chart_error %}
+      <div class="alert alert-warning" style="margin-top:12px;">{{ report.chart_error }}</div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Email preview</h2>
+      <span class="badge">{{ report.email.subject }}</span>
+    </div>
+    <iframe title="Monthly report email preview"
+            srcdoc="{{ report.email.html }}"
+            style="width:100%;height:520px;border:1px solid var(--border);border-radius:10px;background:#f6f7f9;"></iframe>
+  </section>
+</div>
+{% endblock %}

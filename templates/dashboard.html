@@ -7,11 +7,14 @@
     <h1>{{ month|month_label }}</h1>
     <p class="muted">Where your money went this month.</p>
   </div>
-  <form method="get" class="inline-form">
-    <label class="sr-only" for="month">Month</label>
-    <input type="month" id="month" name="month" value="{{ month }}" onchange="this.form.submit()">
-    <noscript><button class="btn">Go</button></noscript>
-  </form>
+  <div class="actions">
+    <form method="get" class="inline-form">
+      <label class="sr-only" for="month">Month</label>
+      <input type="month" id="month" name="month" value="{{ month }}" onchange="this.form.submit()">
+      <noscript><button class="btn">Go</button></noscript>
+    </form>
+    <a class="btn" href="{{ url_for('monthly_report', month=month) }}">📧 Email report</a>
+  </div>
 </div>
 
 {% if not has_data %}

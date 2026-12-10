@@ -35,6 +35,7 @@ Track income and expenses, get warned before you overspend, and see where your m
 | **Foreign currencies.** Pick USD, SGD, JPY…; the form previews the peso amount live (via `GET /api/convert`) and the server converts with the Frankfurter rate on save. | *Add transaction* |
 | **Monthly budgets.** Overall and per-category limits; bars turn amber at ≥ 80% and red at ≥ 100%; alerts on the dashboard. | *Budgets*, *Dashboard* |
 | **Charts.** Spending by category and six-month income vs. expenses (pandas + Matplotlib), each with a table view. | *Dashboard* |
+| **QuickChart report emails.** Monthly HTML summary with a shareable QuickChart PNG URL; sends via Resend/SMTP when configured or saves an HTML preview. | *Report* (`/report`) |
 | **Needs, wants and savings.** A recursive report over a category tree compared with the 50/30/20 rule. | *Dashboard* |
 | **Recurring bills.** Monthly (day 1–31, clamped to short months) or weekly. Each bill is logged at most once per date. | *Recurring*, *Dashboard* |
 | **CSV import through the pipeline.** Six stages with a per-stage log; rejected rows are listed with line number and reason. | *Import*, *Pipeline* |
@@ -141,12 +142,12 @@ Try it: `python -m pipeline.run --user member01 --file data/raw/malformed_transa
 | Lists, tuples, dictionaries | `config.CATEGORIES` (dict), `config.CATEGORY_TREE` (nested dict), `config.ROLES` (tuple); `Transaction.fingerprint()` returns a tuple; `PipelineContext.records` / `.rejected` (lists); `db.get_budgets()` returns `{category: limit}` |
 | Functions, modules, packages | Packages `models/`, `pipeline/`, `services/`, `scripts/`; one class per pipeline stage, one module per concern |
 | Sets | `config.SUPPORTED_CURRENCIES`; `validation.USERNAME_ALLOWED`; `pipeline/clean.CleanStage.run()` (`existing`, `seen` duplicate detection); `pipeline/acquire.py` (set comprehension of currencies); `Admin.permissions()` (set union `|`); `db.logged_recurring_dates()` |
-| Exceptions | Custom classes in `errors.py` (`BudgetAppError` → `DatabaseError`, `CSVImportError`, `AuthError`, `DuplicateUserError`, `CurrencyServiceError`, `PipelineError`, `RowValidationError`); `try/except/else/finally` in `pipeline/base.PipelineStage.execute()` and `services/currency.FrankfurterProvider` (`get_rates()` uses `else`, `_fetch()` uses `finally`); Flask error handlers in `app.register_helpers()` |
+| Exceptions | Custom classes in `errors.py` (`BudgetAppError` → `DatabaseError`, `CSVImportError`, `AuthError`, `DuplicateUserError`, `CurrencyServiceError`, `QuickChartServiceError`, `EmailServiceError`, `PipelineError`, `RowValidationError`); `try/except/else/finally` in `pipeline/base.PipelineStage.execute()`, `services/currency.FrankfurterProvider`, and `services/quickchart.QuickChartClient` |
 | File input/output | `csv_utils.read_text_file()`, `write_transactions_csv()`; `pipeline/report.ReportStage.run()` (JSON report); `pipeline/runner._setup_file_log()` (log file); `analytics.save_png()`; `flask export-docs` |
 | Recursion | `analytics.group_totals()` walks the nested `CATEGORY_TREE` (base case: a single category name) and `analytics.flatten_groups()` turns it into table rows. Justified because the tree can be nested to any depth. |
 | Classes, objects, constructors, instance variables, methods | `models/user.py`, `models/transaction.py`, `models/budget.py`, `models/recurring_rule.py`, `pipeline/base.py` (`PipelineContext`, `StageResult`), `services/currency.py` |
 | Access modifiers | `User.__password_hash` and `Transaction.__amount` (private, name-mangled); `User._active`, `Budget._limit`, `FrankfurterProvider._cache` (protected) |
-| Inheritance and polymorphism | `PipelineStage` → 6 stage classes overriding `run()` (and `AcquireStage.count_input()`); `User` → `Member` / `Admin` (`permissions()`, `role_label()`); `Transaction` → `Income` / `Expense` (`signed_amount()`); `Budget` → `OverallBudget` (`spent_from()`); `RecurringRule` → `MonthlyRule` / `WeeklyRule` (`_candidate_dates()`, `describe()`); `RateProvider` → `FrankfurterProvider` / `FixedRateProvider` |
+| Inheritance and polymorphism | `PipelineStage` → 6 stage classes overriding `run()` (and `AcquireStage.count_input()`); `User` → `Member` / `Admin` (`permissions()`, `role_label()`); `Transaction` → `Income` / `Expense` (`signed_amount()`); `Budget` → `OverallBudget` (`spent_from()`); `RecurringRule` → `MonthlyRule` / `WeeklyRule` (`_candidate_dates()`, `describe()`); `RateProvider` → `FrankfurterProvider` / `FixedRateProvider`; `ChartImageProvider` → `QuickChartClient` |
 | Git and GitHub | This repository (section 17) |
 
 ## 8. RESTful API
@@ -173,6 +174,8 @@ All endpoints are under `/api`, take and return JSON, and use the session cookie
 | DELETE | `/api/recurring/<id>` | Delete a recurring bill | — | `204` · `404` | Member, Admin |
 | POST | `/api/recurring/apply` | Log due bills for a month (never twice) | `{"month": "2026-12", "include_upcoming": false}` | `200 {"month": "2026-12", "created": 2}` | Member, Admin |
 | GET | `/api/summary?month=YYYY-MM` | Dashboard numbers | — | `200 {"totals": {...}, "by_category": {...}, "budgets": [...], "alerts": [...], "needs_wants": [...], "trend": {...}}` | Member, Admin |
+| GET | `/api/report/preview?month=YYYY-MM` | Monthly email report preview + QuickChart URL | — | `200 {"month": "2026-12", "chart_url": "https://quickchart.io/chart/render/...", "subject": "...", "html": "...", "delivery_mode": "preview"}` | Member, Admin |
+| POST | `/api/report/email` | Send (or save preview of) a monthly QuickChart report email | `{"email": "user@example.com", "month": "2026-12"}` | `200 {"chart_url": "...", "delivery": {"mode": "preview", ...}}` · `400` · `503` | Member, Admin |
 | GET | `/api/rates?base=USD` | Exchange rates (Frankfurter, cached) | — | `200 {"base": "USD", "date": "2026-12-04", "rates": {"PHP": 64.08, ...}}` · `503` service down | Member, Admin |
 | GET | `/api/convert?amount=10&from=USD&to=PHP` | Convert an amount | — | `200 {"converted": 640.8, "rate": 64.08, ...}` · `400` · `503` | Member, Admin |
 | GET | `/api/pipeline/runs` | Own runs (admins: `?scope=all`) | — | `200 {"items": [{"id": 41, "status": "partial", "records_in": 15, ...}]}` | Member, Admin |
@@ -189,6 +192,8 @@ Status codes used: 200, 201, 204, 400, 401, 403, 404, 405, 409, 413, 500, 503.
 | API | Link | Used for | Key needed |
 |---|---|---|---|
 | Frankfurter | https://frankfurter.dev (`https://api.frankfurter.dev/v1/latest`) | Converting foreign-currency amounts to pesos: transaction form and API, the pipeline's Acquire stage, `/api/rates`, `/api/convert` | No |
+| QuickChart | https://quickchart.io (`https://quickchart.io/chart/create`) | Generating shareable Chart.js PNG URLs for monthly report emails (`/report`, `/api/report/preview`, `/api/report/email`) | No |
+| Resend / SMTP *(optional)* | https://resend.com (`https://api.resend.com/emails`) | Sending monthly QuickChart report emails (`services/report_email.py`); falls back to local HTML preview mode when unset | Optional (`RESEND_API_KEY` or `SMTP_HOST`) |
 
 How it is called (`services/currency.py`): only from the server, with a 5-second timeout and one retry for timeouts and connection errors (none for HTTP errors or the 429 rate limit). Rates are cached for 6 hours. If the API fails, a cached rate is used and marked stale; with no cached rate, the user sees a friendly message ("Exchange rate unavailable… Enter the amount in PHP instead") and nothing crashes. Peso entries always work. Tests replace the HTTP call with `unittest.mock.patch` (`tests/test_currency.py`). Frankfurter publishes European Central Bank rates once per working day.
 
@@ -235,6 +240,10 @@ Copy [.env.example](.env.example) to `.env` (never commit `.env`). Blank values 
 | `DEMO_PASSWORD` | `Budget2026!` | Password of every seeded sample account (test accounts only) |
 | `CURRENCY_SYMBOL` | `₱` | Symbol in the UI and charts |
 | `FRANKFURTER_URL` | `https://api.frankfurter.dev/v1` | Exchange-rate API base URL |
+| `QUICKCHART_URL` | `https://quickchart.io` | QuickChart API base URL for report chart images |
+| `RESEND_API_KEY` | _(blank)_ | Optional Resend API key for sending report emails (blank = HTML preview mode) |
+| `REPORT_EMAIL_FROM` | `Budget Analyzer <onboarding@resend.dev>` | Sender address for monthly report emails |
+| `SMTP_HOST` / `PORT` / `USER` / `PASSWORD` | _(blank / `587`)_ | Optional SMTP fallback when `RESEND_API_KEY` is blank |
 | `DATA_PROCESSED_DIR` | `data/processed` | Where pipeline JSON reports go |
 | `LOG_DIR` | `logs` | Where `pipeline.log` goes |
 | `PORT` | `5000` | Port for `python app.py` (Render sets it for gunicorn) |
@@ -348,7 +357,7 @@ python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v 2> docs/test-results.txt   # save the output
 ```
 
-163 tests, all passing ([docs/test-results.txt](docs/test-results.txt)). Each test uses its own temporary database, and no test needs the internet.
+175 tests, all passing ([docs/test-results.txt](docs/test-results.txt)). Each test uses its own temporary database, and no test needs the internet.
 
 | File | Covers |
 |---|---|
@@ -357,6 +366,7 @@ python -m unittest discover -s tests -v 2> docs/test-results.txt   # save the ou
 | `test_routes.py` | Pages, sign-in/sign-up, admin pages, import, Pipeline page, CLI commands |
 | `test_models.py` | Constructors, private attributes, inherited and overridden methods of every class |
 | `test_currency.py` | Frankfurter client with `unittest.mock.patch`: success, cache, timeout retry, rate limit, bad JSON, stale fallback |
+| `test_quickchart_and_report.py` | QuickChart client with `unittest.mock.patch` (cache, retry, 429, fallback), email validation, mocked Resend & SMTP delivery, `/report` & `/api/report/*` |
 | `test_db.py`, `test_analytics.py`, `test_recurring.py`, `test_csv_utils.py`, `test_validation.py`, `test_seed.py` | Data layer, recursion, budgets, bills, CSV, validation, sample data |
 
 ![Unit test run output](static/screenshots/test-results.png)
@@ -401,7 +411,7 @@ An unreviewed single-prompt AI version of the Dashboard and CSV import/cleaning 
 | **Accessibility** | Low-contrast muted labels (`#c4c2d4`), dead `href="#"` buttons, no landmarks. | Skip-to-content link, semantic landmarks, `aria-current`, form labels, high-contrast status badges. |
 | **Responsiveness** | No viewport meta tag; fixed `min-width: 1120px` breaks on phones. | Mobile-first CSS (`static/style.css`) with breakpoints at `640px` and `820px` and scrollable tables. |
 | **Performance** | Unindexed in-memory list; no caching for external requests. | SQLite WAL mode with indexes, 6-hour Frankfurter rate cache, single-transaction batch inserts. |
-| **Tests** | 0 tests; fails all 4 checks in `ai-slop/test_slop_comparison.py`. | 163 passing `unittest` tests (`tests/`) covering stages, models, exceptions, API, routes, and mocked external APIs. |
+| **Tests** | 0 tests; fails all 4 checks in `ai-slop/test_slop_comparison.py`. | 175 passing `unittest` tests (`tests/`) covering stages, models, exceptions, API, routes, and mocked external APIs. |
 | **Documentation** | None. | 17-section `README.md`, Mermaid pipeline diagram (`docs/pipeline.md`), `/architecture`, `/compare`, and `.env.example`. |
 
 ### Proof with tests

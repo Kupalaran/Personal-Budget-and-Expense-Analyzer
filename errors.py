@@ -31,6 +31,14 @@ class CurrencyServiceError(BudgetAppError):
     """The exchange-rate API is down, slow, rate-limited or returned bad data."""
 
 
+class QuickChartServiceError(BudgetAppError):
+    """The QuickChart image API is down, slow, or returned an invalid response."""
+
+
+class EmailServiceError(BudgetAppError):
+    """Sending the monthly report email failed."""
+
+
 class PipelineError(BudgetAppError):
     """A pipeline stage failed in a way that stops the whole run."""
 

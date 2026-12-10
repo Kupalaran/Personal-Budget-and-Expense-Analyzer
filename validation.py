@@ -83,6 +83,19 @@ def parse_currency(raw):
     return value
 
 
+def parse_email(raw):
+    """Validate a basic email address for report delivery."""
+    value = (raw or "").strip()
+    if not value:
+        raise ValueError("Email address is required.")
+    if len(value) > 254 or any(ch.isspace() for ch in value):
+        raise ValueError("Enter a valid email address.")
+    local, sep, domain = value.partition("@")
+    if not sep or not local or "." not in domain or domain.startswith(".") or domain.endswith("."):
+        raise ValueError("Enter a valid email address (for example name@example.com).")
+    return value
+
+
 def validate_transaction(form):
     """Validate a dict-like of raw strings.
 

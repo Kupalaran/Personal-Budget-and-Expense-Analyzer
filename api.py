@@ -18,12 +18,12 @@ import config
 import csv_utils
 import db
 import recurring
-from app import current_user, dashboard_data, get_db, uid
-from errors import AuthError, BudgetAppError, CurrencyServiceError
+from app import build_monthly_report, current_user, dashboard_data, get_db, uid
+from errors import AuthError, BudgetAppError, CurrencyServiceError, EmailServiceError
 from pipeline import run_import
-from services import auth, currency
+from services import auth, currency, report_email
 from services.ledger import prepare_transaction
-from validation import parse_amount, parse_currency, parse_month
+from validation import parse_amount, parse_currency, parse_email, parse_month
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -285,6 +285,57 @@ def summary():
         "alerts": data["alerts"],
         "needs_wants": data["groups"]["shares"],
         "trend": data["summary"],
+    }
+
+
+@api_bp.get("/report/preview")
+def report_preview():
+    month, problem = month_arg()
+    if problem:
+        return problem
+    report = build_monthly_report(get_db(), current_user(), month, currency_symbol=current_app.config["CURRENCY"])
+    return {
+        "month": report["month"],
+        "month_name": report["month_name"],
+        "chart_url": report["chart_url"],
+        "chart_error": report["chart_error"],
+        "subject": report["email"]["subject"],
+        "html": report["email"]["html"],
+        "text": report["email"]["text"],
+        "delivery_mode": report["delivery_mode"],
+    }
+
+
+@api_bp.post("/report/email")
+def send_report_email_api():
+    body = json_body()
+    if body is None:
+        return error("Send a JSON object body.")
+    raw_month = body.get("month", "").strip() or date.today().strftime("%Y-%m")
+    try:
+        year, month_num = parse_month(raw_month)
+        month = f"{year:04d}-{month_num:02d}"
+    except ValueError as exc:
+        return error(str(exc), 400, {"month": str(exc)})
+    try:
+        recipient = parse_email(body.get("email"))
+    except ValueError as exc:
+        return error(str(exc), 400, {"email": str(exc)})
+
+    report = build_monthly_report(get_db(), current_user(), month, currency_symbol=current_app.config["CURRENCY"])
+    try:
+        delivery = report_email.send_report_email(
+            recipient, report["email"]["subject"], report["email"]["html"], report["email"]["text"],
+            outbox_dir=current_app.config["REPORT_DIR"],
+        )
+    except EmailServiceError as exc:
+        return error(str(exc), 503)
+    return {
+        "month": report["month"],
+        "chart_url": report["chart_url"],
+        "chart_error": report["chart_error"],
+        "subject": report["email"]["subject"],
+        "delivery": delivery,
     }
 
 

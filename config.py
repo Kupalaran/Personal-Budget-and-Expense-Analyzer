@@ -95,9 +95,18 @@ SUPPORTED_CURRENCIES = {
     "INR", "KRW", "MYR", "NZD", "SGD", "THB", "SEK", "NOK", "DKK",
 }
 FRANKFURTER_URL = env("FRANKFURTER_URL", "https://api.frankfurter.dev/v1")
+QUICKCHART_URL = env("QUICKCHART_URL", "https://quickchart.io")
 RATE_CACHE_SECONDS = 6 * 60 * 60     # rates change once a day; cache for 6 hours
 API_TIMEOUT_SECONDS = 5
 API_MAX_ATTEMPTS = 2
+
+# --- Monthly report email (optional: Resend API or SMTP; falls back to HTML preview) ---
+RESEND_API_KEY = env("RESEND_API_KEY", "")
+REPORT_EMAIL_FROM = env("REPORT_EMAIL_FROM", "Budget Analyzer <onboarding@resend.dev>")
+SMTP_HOST = env("SMTP_HOST", "")
+SMTP_PORT = int(env("SMTP_PORT", "587"))
+SMTP_USER = env("SMTP_USER", "")
+SMTP_PASSWORD = env("SMTP_PASSWORD", "")
 
 # CSV format shared by import and export.
 CSV_COLUMNS = ["date", "type", "category", "amount", "note", "currency"]

@@ -1,7 +1,7 @@
 ﻿.\.venv\Scripts\python.exe : test_category_breakdown_sorted 
 (test_analytics.AggregationTests.test_category_breakdown_sorted) ... ok
-At line:1 char:279
-+ ...  --offline; .\.venv\Scripts\python.exe -m unittest discover -s tests  ...
+At line:1 char:171
++ ... xport-docs; .\.venv\Scripts\python.exe -m unittest discover -s tests  ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (test_category_b..._sorted) ... ok:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
@@ -129,6 +129,26 @@ test_store_positive (test_pipeline.StoreAndReportTests.test_store_positive) ... 
 test_boundary_dates (test_pipeline.ValidateTests.test_boundary_dates) ... ok
 test_negative_rejects_with_reason (test_pipeline.ValidateTests.test_negative_rejects_with_reason) ... ok
 test_positive (test_pipeline.ValidateTests.test_positive) ... ok
+test_parse_email_valid_and_invalid 
+(test_quickchart_and_report.EmailValidationAndDeliveryTests.test_parse_email_valid_and_invalid) ... ok
+test_resend_delivery_success_and_error 
+(test_quickchart_and_report.EmailValidationAndDeliveryTests.test_resend_delivery_success_and_error) ... ok
+test_smtp_delivery_success_and_error 
+(test_quickchart_and_report.EmailValidationAndDeliveryTests.test_smtp_delivery_success_and_error) ... ok
+test_bad_json_raises (test_quickchart_and_report.QuickChartTests.test_bad_json_raises) ... ok
+test_create_chart_url_and_cache (test_quickchart_and_report.QuickChartTests.test_create_chart_url_and_cache) ... ok
+test_empty_breakdown_returns_none_without_http 
+(test_quickchart_and_report.QuickChartTests.test_empty_breakdown_returns_none_without_http) ... ok
+test_interface_must_be_implemented (test_quickchart_and_report.QuickChartTests.test_interface_must_be_implemented) ... 
+ok
+test_rate_limit_not_retried (test_quickchart_and_report.QuickChartTests.test_rate_limit_not_retried) ... ok
+test_timeout_retried_then_raises (test_quickchart_and_report.QuickChartTests.test_timeout_retried_then_raises) ... ok
+test_report_api_preview_and_email 
+(test_quickchart_and_report.ReportRouteAndApiTests.test_report_api_preview_and_email) ... ok
+test_report_page_graceful_when_quickchart_down 
+(test_quickchart_and_report.ReportRouteAndApiTests.test_report_page_graceful_when_quickchart_down) ... ok
+test_report_page_renders_and_saves_preview 
+(test_quickchart_and_report.ReportRouteAndApiTests.test_report_page_renders_and_saves_preview) ... ok
 test_apply_only_due_then_no_duplicates (test_recurring.ApplyTests.test_apply_only_due_then_no_duplicates) ... ok
 test_apply_single_rule (test_recurring.ApplyTests.test_apply_single_rule) ... ok
 test_paused_rules_and_other_users_are_ignored 
@@ -195,6 +215,6 @@ test_note_length_boundary (test_validation.ValidateTransactionTests.test_note_le
 test_ok_and_cleaned (test_validation.ValidateTransactionTests.test_ok_and_cleaned) ... ok
 
 ----------------------------------------------------------------------
-Ran 163 tests in 22.166s
+Ran 175 tests in 23.087s
 
 OK

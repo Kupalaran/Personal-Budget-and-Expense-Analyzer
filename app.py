@@ -20,13 +20,13 @@ import config
 import csv_utils
 import db
 import recurring
-from errors import AuthError, BudgetAppError, DatabaseError
+from errors import AuthError, BudgetAppError, DatabaseError, EmailServiceError, QuickChartServiceError
 from pipeline import run_import
 from pipeline.diagram import PIPELINE_MERMAID, STAGES
 from scripts import seed
-from services import auth
+from services import auth, quickchart, report_email
 from services.ledger import prepare_transaction
-from validation import parse_amount, parse_month
+from validation import parse_amount, parse_email, parse_month
 
 # Endpoints anyone can open without signing in.
 PUBLIC_ENDPOINTS = {"login", "register", "healthz", "static", "architecture", "compare",
@@ -231,6 +231,31 @@ def dashboard_data(conn, user_id, month):
         "df": df, "totals": totals, "breakdown": breakdown, "statuses": statuses,
         "alerts": analytics.budget_alerts(statuses), "summary": summary,
         "groups": analytics.needs_wants_report(breakdown, totals["income"]),
+    }
+
+
+def build_monthly_report(conn, user, month, currency_symbol=None):
+    """Build a monthly summary + QuickChart URL + rendered email payload."""
+    currency = currency_symbol or config.CURRENCY_SYMBOL
+    year, month_num = parse_month(month)
+    month_name = date(year, month_num, 1).strftime("%B %Y")
+    data = dashboard_data(conn, user.id, month)
+    chart_url, chart_error = None, None
+    try:
+        chart_url = quickchart.create_spending_chart_url(data["breakdown"], month_name, currency=currency)
+    except QuickChartServiceError as exc:
+        chart_error = str(exc)
+    email = report_email.render_monthly_report_email(
+        user, month, month_name, data, chart_url=chart_url, chart_error=chart_error, currency=currency,
+    )
+    return {
+        "month": month,
+        "month_name": month_name,
+        "data": data,
+        "chart_url": chart_url,
+        "chart_error": chart_error,
+        "email": email,
+        "delivery_mode": report_email.delivery_mode(),
     }
 
 
@@ -577,6 +602,49 @@ def register_routes(app):
     @app.get("/compare")
     def compare():
         return render_template("compare.html")
+
+    # ----- Monthly QuickChart Report Email ----------------------------------
+    @app.route("/report", methods=["GET", "POST"])
+    def monthly_report():
+        raw_month = (request.form.get("month") if request.method == "POST" else request.args.get("month")) or ""
+        raw_month = raw_month.strip()
+        if raw_month:
+            try:
+                year, month_num = parse_month(raw_month)
+                month = f"{year:04d}-{month_num:02d}"
+            except ValueError:
+                flash(f"Ignored invalid month '{raw_month}'.", "error")
+                month = date.today().strftime("%Y-%m")
+        else:
+            month = date.today().strftime("%Y-%m")
+
+        report = build_monthly_report(get_db(), current_user(), month, currency_symbol=app.config["CURRENCY"])
+        email_input, errors, delivery = "", {}, None
+        status_code = 200
+        if request.method == "POST":
+            email_input = request.form.get("email", "").strip()
+            try:
+                recipient = parse_email(email_input)
+            except ValueError as exc:
+                errors["email"] = str(exc)
+                flash("Please fix the highlighted fields.", "error")
+                status_code = 400
+            else:
+                try:
+                    delivery = report_email.send_report_email(
+                        recipient, report["email"]["subject"], report["email"]["html"], report["email"]["text"],
+                        outbox_dir=app.config["REPORT_DIR"],
+                    )
+                except EmailServiceError as exc:
+                    flash(str(exc), "error")
+                    status_code = 503
+                else:
+                    if delivery["sent"]:
+                        flash(f"Report email sent to {recipient} via {delivery['mode'].upper()}.", "success")
+                    else:
+                        flash(f"Preview saved for {recipient} (no email API key configured).", "info")
+        return render_template("report.html", report=report, email_input=email_input,
+                               errors=errors, delivery=delivery), status_code
 
     # ----- Demo data (signed-in user's own data only) --------------------------
     @app.post("/demo/load")
