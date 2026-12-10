@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import run_status, stage_table, reject_table %}
+{% block title %}Pipeline{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Processing pipeline</h1>
+    <p class="muted">How an imported CSV becomes saved transactions, and what happened in the last run.</p>
+  </div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('run_sample_pipeline') }}" data-busy="Running…">
+      <input type="hidden" name="file" value="sample"><button class="btn btn-primary" type="submit">Run on sample file</button>
+    </form>
+    <form method="post" action="{{ url_for('run_sample_pipeline') }}" data-busy="Running…">
+      <input type="hidden" name="file" value="malformed"><button class="btn" type="submit">Run on file with errors</button>
+    </form>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Stages</h2>
+  <div class="mermaid-box">
+    <pre class="mermaid" aria-label="Pipeline flowchart">{{ mermaid }}</pre>
+  </div>
+  <details>
+    <summary>What each stage does</summary>
+    <div class="table-scroll">
+      <table class="table compact">
+        <thead><tr><th>Stage</th><th>Input</th><th>Output</th><th>What it does</th></tr></thead>
+        <tbody>{% for name, inp, out, what in stages %}<tr><td class="nowrap"><strong>{{ name }}</strong></td><td>{{ inp }}</td><td>{{ out }}</td><td>{{ what }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+{% if run %}
+<section class="card">
+  <div class="card-head">
+    <h2>Run #{{ run.id }} · {{ run.source }}</h2>
+    {{ run_status(run.status) }}
+  </div>
+  <p class="muted">{{ run.started_at }} UTC{% if see_all %} · user {{ run.username }}{% endif %} · {{ run.records_in }} read,
+    {{ run.records_out }} saved, {{ run.rejected }} rejected · {{ '%.0f'|format(run.duration_ms) }} ms total</p>
+  <p>{{ run.message }}</p>
+  {{ stage_table(run.stages) }}
+  {{ reject_table(run.rejects) }}
+</section>
+{% else %}
+<section class="card empty">
+  <h2>No runs yet</h2>
+  <p>Import a CSV on the <a href="{{ url_for('import_csv') }}">Import page</a> or press <em>Run on sample file</em>.</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent runs</h2>
+    {% if user.can('view_all_pipeline_runs') %}
+      <a class="link" href="{{ url_for('pipeline_page', scope=None if see_all else 'all') }}">{{ 'Show only mine' if see_all else 'Show all users' }}</a>
+    {% endif %}
+  </div>
+  {% if runs %}
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>Run</th>{% if see_all %}<th>User</th>{% endif %}<th>File</th><th>Status</th><th class="num">Read</th><th class="num">Saved</th><th class="num">Rejected</th><th>When (UTC)</th></tr></thead>
+      <tbody>
+        {% for r in runs %}
+        <tr class="{{ 'selected' if run and run.id == r.id }}">
+          <td><a href="{{ url_for('pipeline_page', run=r.id, scope='all' if see_all else None) }}">#{{ r.id }}</a></td>
+          {% if see_all %}<td>{{ r.username }}</td>{% endif %}
+          <td>{{ r.source }}</td>
+          <td>{{ run_status(r.status) }}</td>
+          <td class="num">{{ r.records_in }}</td><td class="num">{{ r.records_out }}</td><td class="num">{{ r.rejected }}</td>
+          <td class="nowrap">{{ r.started_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">No runs yet.</p>{% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+  // Mermaid draws the flowchart from the text above; without it the text itself stays readable.
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { useMaxWidth: true } });
+</script>
+{% endblock %}

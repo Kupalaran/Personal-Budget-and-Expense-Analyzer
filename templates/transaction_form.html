@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} transaction{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Edit transaction' if editing else 'Add a transaction' }}</h1></div>
+
+<form method="post" class="card form" novalidate>
+  <fieldset class="segmented">
+    <legend class="sr-only">Type</legend>
+    {% for t in TRANSACTION_TYPES %}
+      <label class="seg seg-{{ t }}">
+        <input type="radio" name="type" value="{{ t }}" {{ 'checked' if form.type == t }}>
+        <span>{{ '➖ Expense' if t == 'expense' else '➕ Income' }}</span>
+      </label>
+    {% endfor %}
+  </fieldset>
+  {{ field_error(errors, 'type') }}
+
+  <div class="form-grid">
+    <div class="amount-group">
+      <label>Amount
+        <input type="text" inputmode="decimal" name="amount" id="amount" value="{{ form.amount }}" placeholder="0.00" autofocus
+               class="{{ 'invalid' if errors.amount }}" aria-describedby="amount-error conversion">
+      </label>
+      <label>Currency
+        <select name="currency" id="currency" class="{{ 'invalid' if errors.currency }}" aria-describedby="currency-error conversion">
+          {% for code in CURRENCIES %}<option {{ 'selected' if code == (form.currency or 'PHP') }}>{{ code }}</option>{% endfor %}
+        </select>
+      </label>
+      {{ field_error(errors, 'amount') }}
+      {{ field_error(errors, 'currency') }}
+      <p class="hint" id="conversion" aria-live="polite"></p>
+    </div>
+    <label>Date
+      <input type="date" name="date" value="{{ form.date }}" class="{{ 'invalid' if errors.date }}" aria-describedby="date-error">
+      {{ field_error(errors, 'date') }}
+    </label>
+    <label>Category
+      <select name="category" class="{{ 'invalid' if errors.category }}" aria-describedby="category-error">
+        <option value="">Choose…</option>
+        {% for c in CATEGORIES %}<option {{ 'selected' if c == form.category }}>{{ c }}</option>{% endfor %}
+      </select>
+      {{ field_error(errors, 'category') }}
+    </label>
+    <label>Note <span class="muted">(optional)</span>
+      <input type="text" name="note" value="{{ form.note }}" maxlength="200" placeholder="e.g. Lunch with classmates"
+             aria-describedby="note-error">
+      {{ field_error(errors, 'note') }}
+    </label>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if editing else 'Add transaction' }}</button>
+    {% if not editing %}<button class="btn" type="submit" name="add_another" value="1">Save &amp; add another</button>{% endif %}
+    <a class="link" href="{{ url_for('transactions') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Live preview of a foreign amount in pesos, using our own REST API (GET /api/convert),
+  // which calls Frankfurter on the server. The server converts again when the form is saved.
+  (function () {
+    var amount = document.getElementById('amount');
+    var currency = document.getElementById('currency');
+    var out = document.getElementById('conversion');
+    var timer = null;
+    function update() {
+      var code = currency.value;
+      var value = amount.value.replace(/,/g, '').trim();
+      if (code === 'PHP' || !value || isNaN(Number(value)) || Number(value) <= 0) { out.textContent = ''; return; }
+      out.textContent = 'Getting today’s rate…';
+      fetch('{{ url_for("api.convert") }}?amount=' + encodeURIComponent(value) + '&from=' + code)
+        .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+        .then(function (r) {
+          if (!r.ok) { out.textContent = r.body.error || 'Rate unavailable right now.'; return; }
+          var b = r.body;
+          out.textContent = '≈ ₱' + b.converted.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            + ' (1 ' + b.from + ' = ' + b.rate + ' PHP, ' + (b.date || 'today') + (b.stale ? ', cached' : '') + ')';
+        })
+        .catch(function () { out.textContent = 'Could not reach the server for a rate.'; });
+    }
+    function schedule() { clearTimeout(timer); timer = setTimeout(update, 350); }
+    amount.addEventListener('input', schedule);
+    currency.addEventListener('change', update);
+    update();
+  })();
+</script>
+{% endblock %}

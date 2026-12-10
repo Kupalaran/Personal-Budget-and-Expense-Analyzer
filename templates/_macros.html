@@ -1,0 +1,77 @@
+{% macro field_error(errors, name) -%}
+  {% if errors and errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+  {% if status == 'over' %}<span class="badge badge-over">⛔ Over limit</span>
+  {% elif status == 'warning' %}<span class="badge badge-warning">⚠️ Near limit</span>
+  {% else %}<span class="badge badge-ok">✓ On track</span>{% endif %}
+{%- endmacro %}
+
+{% macro budget_bar(s) -%}
+  <div class="budget-row status-{{ s.status }}">
+    <div class="budget-head">
+      <strong>{{ s.category }}</strong>
+      {{ status_badge(s.status) }}
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="{{ s.percent|round|int }}" aria-label="{{ s.category }} budget used">
+      <div class="progress-fill" style="width: {{ s.bar_width }}%"></div>
+    </div>
+    <div class="budget-meta">
+      <span>{{ s.spent|money }} of {{ s.limit|money }} ({{ s.percent }}%)</span>
+      <span>{% if s.remaining >= 0 %}{{ s.remaining|money }} left{% else %}{{ (-s.remaining)|money }} over{% endif %}</span>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro type_pill(type) -%}
+  <span class="pill pill-{{ type }}">{{ 'Income' if type == 'income' else 'Expense' }}</span>
+{%- endmacro %}
+
+{% macro run_status(status) -%}
+  {% if status == 'success' %}<span class="badge badge-ok">✓ Success</span>
+  {% elif status == 'partial' %}<span class="badge badge-warning">⚠️ Some rows rejected</span>
+  {% else %}<span class="badge badge-over">⛔ Failed</span>{% endif %}
+{%- endmacro %}
+
+{% macro stage_status(status) -%}
+  {% if status == 'done' %}<span class="badge badge-ok">done</span>
+  {% elif status == 'failed' %}<span class="badge badge-over">failed</span>
+  {% else %}<span class="badge">skipped</span>{% endif %}
+{%- endmacro %}
+
+{% macro stage_table(stages) -%}
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>Stage</th><th>Status</th><th class="num">In</th><th class="num">Out</th><th class="num">Errors</th><th class="num">Time</th><th>What happened</th></tr></thead>
+      <tbody>
+        {% for s in stages %}
+        <tr>
+          <td><strong>{{ loop.index }}. {{ s.stage }}</strong></td>
+          <td>{{ stage_status(s.status) }}</td>
+          <td class="num">{{ s.records_in }}</td>
+          <td class="num">{{ s.records_out }}</td>
+          <td class="num">{{ s.errors }}</td>
+          <td class="num nowrap">{{ '%.1f'|format(s.duration_ms) }} ms</td>
+          <td class="muted">{{ s.message }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{%- endmacro %}
+
+{% macro reject_table(rejects) -%}
+  {% if rejects %}
+  <details {{ 'open' if rejects|length <= 15 }}>
+    <summary>{{ rejects|length }} rejected row{{ 's' if rejects|length != 1 }}</summary>
+    <div class="table-scroll">
+      <table class="table compact">
+        <thead><tr><th>Line</th><th>Stage</th><th>Reason</th></tr></thead>
+        <tbody>{% for r in rejects %}<tr><td>{{ r.line if r.line is not none else '—' }}</td><td>{{ r.stage }}</td><td>{{ r.reason }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </details>
+  {% endif %}
+{%- endmacro %}

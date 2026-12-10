@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% from "_macros.html" import budget_bar, type_pill %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ month|month_label }}</h1>
+    <p class="muted">Where your money went this month.</p>
+  </div>
+  <form method="get" class="inline-form">
+    <label class="sr-only" for="month">Month</label>
+    <input type="month" id="month" name="month" value="{{ month }}" onchange="this.form.submit()">
+    <noscript><button class="btn">Go</button></noscript>
+  </form>
+</div>
+
+{% if not has_data %}
+  <section class="card empty">
+    <h2>Welcome! 👋</h2>
+    <p>You have no transactions yet. Add your first one, import a CSV, or load demo data to explore the dashboard.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{ url_for('new_transaction') }}">Add a transaction</a>
+      <a class="btn" href="{{ url_for('import_csv') }}">Import CSV</a>
+      <form method="post" action="{{ url_for('load_demo') }}"><button class="btn">Load demo data</button></form>
+    </div>
+  </section>
+{% endif %}
+
+{% for alert in alerts %}
+  <div class="alert alert-{{ alert.status }}" role="alert">
+    {% if alert.status == 'over' %}⛔ <strong>{{ alert.category }}</strong> is over budget by {{ (-alert.remaining)|money }} ({{ alert.percent }}% used).
+    {% else %}⚠️ <strong>{{ alert.category }}</strong> is at {{ alert.percent }}% of its budget — {{ alert.remaining|money }} left.{% endif %}
+  </div>
+{% endfor %}
+
+<section class="stats">
+  <div class="stat"><span class="stat-label">Income</span><span class="stat-value">{{ totals.income|money }}</span></div>
+  <div class="stat"><span class="stat-label">Expenses</span><span class="stat-value">{{ totals.expense|money }}</span></div>
+  <div class="stat {{ 'neg' if totals.net < 0 }}"><span class="stat-label">Net</span><span class="stat-value">{{ totals.net|money }}</span></div>
+  <div class="stat"><span class="stat-label">Saved</span>
+    <span class="stat-value">{{ (totals.savings_rate ~ '%') if totals.savings_rate is not none else '—' }}</span>
+  </div>
+</section>
+
+{% if pending %}
+<section class="card">
+  <div class="card-head">
+    <h2>🔁 Recurring expenses to log</h2>
+    <form method="post" action="{{ url_for('apply_recurring') }}">
+      <input type="hidden" name="month" value="{{ month }}">
+      <button class="btn btn-primary btn-sm">Log all due</button>
+    </form>
+  </div>
+  <ul class="list">
+    {% for item in pending %}
+      <li class="list-row">
+        <div>
+          <strong>{{ item.rule.name }}</strong>
+          <span class="muted">· {{ item.rule.category }} · {{ item.date }}</span>
+          {% if item.is_due %}<span class="badge badge-warning">Due</span>{% else %}<span class="badge">Upcoming</span>{% endif %}
+        </div>
+        <div class="row-end">
+          <span>{{ item.rule.amount|money }}</span>
+          <form method="post" action="{{ url_for('apply_recurring') }}">
+            <input type="hidden" name="month" value="{{ month }}">
+            <input type="hidden" name="rule_id" value="{{ item.rule.id }}">
+            <input type="hidden" name="include_upcoming" value="1">
+            <button class="btn btn-sm">Log</button>
+          </form>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Budgets</h2><a href="{{ url_for('budgets') }}" class="link">Manage</a></div>
+    {% for s in statuses %}{{ budget_bar(s) }}{% else %}
+      <p class="muted">No budgets yet. <a href="{{ url_for('budgets') }}">Set a monthly limit</a> to get warnings before you overspend.</p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Recent</h2><a href="{{ url_for('transactions', month=month) }}" class="link">See all</a></div>
+    <ul class="list">
+      {% for t in recent %}
+        <li class="list-row">
+          <div><strong>{{ t.category }}</strong> <span class="muted">· {{ t.date }}{% if t.note %} · {{ t.note }}{% endif %}</span></div>
+          <span class="amount amount-{{ t.type }}">{{ '+' if t.type == 'income' else '−' }}{{ t.amount|money }}</span>
+        </li>
+      {% else %}
+        <li class="muted">No transactions this month.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card chart-card">
+    {% if charts.category %}
+      <img src="{{ charts.category }}" alt="Bar chart of spending by category for {{ month|month_label }}">
+      <details><summary>Show as table</summary>
+        <div class="table-scroll">
+          <table class="table"><thead><tr><th>Category</th><th class="num">Spent</th></tr></thead><tbody>
+            {% for cat, amt in breakdown.items() %}<tr><td>{{ cat }}</td><td class="num">{{ amt|money }}</td></tr>{% endfor %}
+          </tbody></table>
+        </div>
+      </details>
+    {% else %}<h2>Spending by category</h2><p class="muted">No expenses this month yet.</p>{% endif %}
+  </section>
+  <section class="card chart-card">
+    {% if charts.trend %}
+      <img src="{{ charts.trend }}" alt="Bar chart of income and expenses for the last 6 months">
+      <details><summary>Show as table</summary>
+        <div class="table-scroll">
+          <table class="table"><thead><tr><th>Month</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th></tr></thead><tbody>
+            {% for m, v in summary.items() %}<tr><td>{{ m|month_label }}</td><td class="num">{{ v.income|money }}</td><td class="num">{{ v.expense|money }}</td><td class="num">{{ v.net|money }}</td></tr>{% endfor %}
+          </tbody></table>
+        </div>
+      </details>
+    {% else %}<h2>Income vs. expenses</h2><p class="muted">Not enough data for a trend yet.</p>{% endif %}
+  </section>
+</div>
+
+{% if totals.income or breakdown %}
+<section class="card">
+  <div class="card-head">
+    <h2>Needs, wants &amp; savings</h2>
+    <span class="muted small">50/30/20 rule: about half of income on needs, 30% on wants, 20% saved.</span>
+  </div>
+  <div class="grid-2 tight">
+    <ul class="list">
+      {% for s in groups.shares %}
+        <li class="list-row">
+          <div><strong>{{ s.name }}</strong> <span class="muted">· target {{ s.target }}%</span></div>
+          <div class="row-end">
+            <span>{{ s.total|money }}</span>
+            {% if s.share is none %}<span class="badge">no income yet</span>
+            {% elif (s.name == 'Savings' and s.share < s.target) or (s.name != 'Savings' and s.share > s.target) %}
+              <span class="badge badge-warning">{{ s.share }}% of income</span>
+            {% else %}<span class="badge badge-ok">{{ s.share }}% of income</span>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="table-scroll">
+      <table class="table compact tree" aria-label="Spending by group">
+        <tbody>
+          {% for row in groups.rows %}
+            <tr class="{{ 'group' if row.is_group }}"><td style="padding-left: {{ 8 + row.depth * 16 }}px">{{ row.name }}</td>
+              <td class="num">{{ row.total|money }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if has_data %}
+<section class="card subtle">
+  <div class="card-head"><h2>Demo data</h2><span class="muted small">Only affects your own account.</span></div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('load_demo') }}" data-confirm="Replace ALL your transactions, budgets and recurring expenses with demo data?"><button class="btn btn-sm">Reload demo data</button></form>
+    <form method="post" action="{{ url_for('clear_data') }}" data-confirm="Delete ALL transactions, budgets and recurring expenses?"><button class="btn btn-sm btn-danger">Clear all data</button></form>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import budget_bar %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Monthly budgets</h1>
+    <p class="muted">Limits reset every month. You get a warning at {{ warning_pct }}% and an alert at 100%.</p>
+  </div>
+</div>
+
+<form method="post" class="card form inline-grid">
+  <label>Category
+    <select name="category">
+      <option value="{{ OVERALL_BUDGET_KEY }}">{{ OVERALL_BUDGET_KEY }} (all spending)</option>
+      {% for c in EXPENSE_CATEGORIES %}<option>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Monthly limit
+    <input type="text" inputmode="decimal" name="limit" placeholder="e.g. 3000" required>
+  </label>
+  <button class="btn btn-primary">Save limit</button>
+</form>
+
+<section class="card">
+  <h2>{{ month|month_label }}</h2>
+  {% for s in statuses %}
+    <div class="budget-with-action">
+      {{ budget_bar(s) }}
+      <form method="post" action="{{ url_for('delete_budget', category=s.category) }}" data-confirm="Remove the {{ s.category }} budget?">
+        <button class="btn btn-sm btn-ghost" aria-label="Remove {{ s.category }} budget">Remove</button>
+      </form>
+    </div>
+  {% else %}
+    <p class="muted">No budgets yet. Start with an Overall limit — e.g. your monthly allowance minus savings.</p>
+  {% endfor %}
+</section>
+{% endblock %}

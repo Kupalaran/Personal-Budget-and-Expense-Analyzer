@@ -1,0 +1,27 @@
+date,type,category,amount,note,currency
+2026-11-01,income,Salary/Allowance,8000,November allowance,PHP
+2026-11-02,expense,Food,145.50,Lunch at the canteen,PHP
+2026-11-02,expense,Transport,40,Jeepney to campus,PHP
+2026-11-04,expense,Food,620.75,Weekly groceries,PHP
+2026-11-05,expense,Entertainment,250,Movie night,PHP
+2026-11-06,income,Salary/Allowance,1500,Part-time tutoring,PHP
+2026-11-07,expense,Other,320,School supplies,PHP
+2026-11-08,expense,Transport,65,Tricycle (rainy day),PHP
+2026-11-09,expense,Food,180,Merienda with classmates,PHP
+2026-11-10,expense,Utilities,450,Electricity share,PHP
+2026-11-11,expense,Entertainment,9.99,Game DLC,USD
+2026-11-12,expense,Food,12.50,Hawker lunch (study trip),SGD
+2026-11-12,expense,Transport,8.40,MRT card top-up (study trip),SGD
+2026-11-13,expense,Other,25,Souvenirs (study trip),SGD
+2026-11-14,expense,Entertainment,4.99,Music app (US store),USD
+2026-11-15,income,Salary/Allowance,8000,Mid-month allowance,PHP
+2026-11-16,expense,Food,1200,Japanese snacks from a friend,JPY
+2026-11-17,expense,Transport,40,Jeepney to campus,PHP
+2026-11-18,expense,Food,95,Coffee,PHP
+2026-11-19,expense,Food,75,Bread & milk,PHP
+2026-11-20,expense,Food,540.20,Weekly groceries,PHP
+2026-11-21,expense,Transport,120,Ride home after a late class,PHP
+2026-11-22,expense,Other,150,Printing & binding,PHP
+2026-11-24,income,Other,15,Online survey reward,USD
+2026-11-26,expense,Other,99,Laundry,PHP
+2026-11-27,expense,Food,210,Dinner out,PHP
