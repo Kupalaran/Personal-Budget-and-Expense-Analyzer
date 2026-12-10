@@ -1,0 +1,233 @@
+{#- Self-contained page (own CSS) so the same template renders /architecture
+    and docs/architecture.html (flask --app app export-docs).
+    Edit the statuses below when something changes (e.g. after deploying). -#}
+{%- set deploy = [
+  ('Local development', 'live', 'Python 3.11+, venv, flask --app app run --debug, unittest'),
+  ('GitHub repository', 'live', 'Kupalaran/Personal-Budget-and-Expense-Analyzer · feature branches + pull requests'),
+  ('Render build', 'live', 'Build: pip install -r requirements.txt · Start: gunicorn "app:create_app()"'),
+  ('Live URL', 'live', 'https://budget-analyzer-1j3a.onrender.com/ (SEED_DEMO=1 refills sample data after restart)'),
+] -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>System Architecture · Personal Budget &amp; Expense Analyzer</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --surface: #ffffff; --text: #191919; --muted: #5c5f66; --border: #dfe2e6;
+      --live: #0a7a2f; --live-soft: #e6f4ea; --inactive: #6b6f76; --inactive-soft: #eef0f2;
+      --sim: #8a5a00; --sim-soft: #fff3d6; --planned: #1b64be; --planned-soft: #e8f1fc;
+      --accent: #1b64be; --code: #eef0f3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111316; --surface: #1a1d21; --text: #ececec; --muted: #a3a8b0; --border: #2d3238;
+        --live: #5fd38a; --live-soft: #15301f; --inactive: #a3a8b0; --inactive-soft: #23272c;
+        --sim: #f2c14e; --sim-soft: #33290f; --planned: #79b0f5; --planned-soft: #142538;
+        --accent: #79b0f5; --code: #23272c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    a { color: var(--accent); }
+    code { background: var(--code); padding: 0 .3em; border-radius: 4px; font-size: .88em; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+    header.hero { margin-bottom: 20px; }
+    h1 { font-size: 1.8rem; margin: 0 0 6px; line-height: 1.2; }
+    h2 { font-size: 1.2rem; margin: 32px 0 12px; }
+    h3 { font-size: 1rem; margin: 0 0 6px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .live { color: var(--live); background: var(--live-soft); }
+    .inactive { color: var(--inactive); background: var(--inactive-soft); }
+    .simulated { color: var(--sim); background: var(--sim-soft); }
+    .planned { color: var(--planned); background: var(--planned-soft); border-style: dashed; border-color: currentColor; }
+    .layer { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .layer-title { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
+    .layer-title h3 { margin: 0; font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .boxes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .box { border: 1px solid var(--border); border-left-width: 4px; border-radius: 10px; padding: 10px 12px; min-width: 0; }
+    .box.s-live { border-left-color: var(--live); }
+    .box.s-inactive { border-left-color: var(--inactive); }
+    .box.s-simulated { border-left-color: var(--sim); }
+    .box.s-planned { border-left-color: var(--planned); border-style: dashed; border-left-style: solid; }
+    .box strong { display: block; }
+    .box .pill { margin-top: 6px; }
+    .box small { color: var(--muted); display: block; margin-top: 2px; overflow-wrap: anywhere; }
+    .connector { text-align: center; color: var(--muted); font-size: .85rem; padding: 6px 0; }
+    .connector span { display: inline-block; padding: 2px 10px; border: 1px dashed var(--border); border-radius: 999px; background: var(--bg); }
+    .connector::before { content: "↓"; display: block; font-size: 1.1rem; line-height: 1; }
+    .steps { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    @media (min-width: 760px) { .steps { grid-template-columns: repeat(4, 1fr); } .steps.flows { grid-template-columns: repeat(3, 1fr); } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+    .card ol { margin: 6px 0 0; padding-left: 1.2rem; }
+    .card li { margin-bottom: 4px; }
+    .mermaid-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; overflow-x: auto; }
+    pre.mermaid { margin: 0; white-space: pre-wrap; font-size: .85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .scroll { overflow-x: auto; }
+    footer { margin-top: 36px; color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="muted">{% if not standalone %}<a href="/">← Back to the app</a> · {% endif %}ELEC4 (Python) case study CS-08</p>
+    <h1>Personal Budget &amp; Expense Analyzer — System Architecture</h1>
+    <p>A Flask web app for students and young workers who run out of money before payday. Each user logs income
+      and expenses (in pesos or a foreign currency converted with live rates from the Frankfurter API), sets
+      monthly limits that warn at 80% and 100%, logs recurring bills without double-counting them, imports
+      CSV files through a six-stage import pipeline (plus a seventh Serve stage via the REST API and charts),
+      and sees charts drawn with pandas and Matplotlib.
+      Members see only their own data; administrators also manage accounts. Everything is stored in SQLite and
+      exposed through a JSON REST API that the pages also use.</p>
+    <div class="legend" aria-label="Status legend">
+      <span class="pill live">Live — built and running</span>
+      <span class="pill inactive">Inactive — set up but not switched on</span>
+      <span class="pill simulated">Simulated — stand-in for a real service</span>
+      <span class="pill planned">Planned — not built yet</span>
+    </div>
+  </header>
+
+  <h2>Layered architecture</h2>
+  <div class="layer">
+    <div class="layer-title"><h3>Users</h3></div>
+    <div class="boxes">
+      <div class="box s-live"><strong>Visitor</strong><small>Can sign in, create an account, read this page.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>Member</strong><small>Tracks own transactions, budgets, recurring bills, imports. 20 sample accounts.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>Admin</strong><small>Everything a member can do + manage users, see all pipeline runs. 20 sample accounts.</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>HTTPS · browser (HTML forms, fetch → JSON) or REST client</span></div>
+  <div class="layer">
+    <div class="layer-title"><h3>Hosting &amp; delivery</h3></div>
+    <div class="boxes">
+      <div class="box s-live"><strong>Render free web service</strong><small>gunicorn "app:create_app()", 2 workers; sleeps after 15 min idle.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>Flask dev server</strong><small>flask --app app run --debug on localhost.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>jsDelivr CDN</strong><small>Serves Mermaid for the pipeline diagram.</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>WSGI (gunicorn / Werkzeug)</span></div>
+  <div class="layer">
+    <div class="layer-title"><h3>Frontend</h3></div>
+    <div class="boxes">
+      <div class="box s-live"><strong>Jinja2 pages</strong><small>Dashboard, Transactions, Budgets, Recurring, Import, Pipeline, Users, Sign in / up.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>static/style.css</strong><small>Mobile-first CSS, no framework.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>Vanilla JavaScript</strong><small>Live currency preview via GET /api/convert, confirm dialogs, busy buttons.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>Charts</strong><small>Matplotlib PNGs embedded as base64, each with a table view.</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>Python function calls</span></div>
+  <div class="layer">
+    <div class="layer-title"><h3>Backend (Python · Flask)</h3></div>
+    <div class="boxes">
+      <div class="box s-live"><strong>app.py</strong><small>App factory, page routes, sign-in guard, error handlers, CLI commands.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>api.py</strong><small>REST blueprint under /api: auth, transactions, budgets, recurring, summary, rates, pipeline, admin.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>pipeline/</strong><small>Acquire → Validate → Clean → Process → Store → Report stage classes + runner.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>models/</strong><small>User→Member/Admin, Transaction→Income/Expense, Budget→OverallBudget, RecurringRule→Monthly/Weekly.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>services/</strong><small>auth (scrypt password hashes), currency (Frankfurter client + cache), ledger.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>analytics.py · recurring.py</strong><small>pandas summaries, 50/30/20 recursion, budget alerts; bill schedules.</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>SQL with ? placeholders (sqlite3) · file I/O</span></div>
+  <div class="layer">
+    <div class="layer-title"><h3>Data</h3></div>
+    <div class="boxes">
+      <div class="box s-live"><strong>SQLite: users</strong><small>Hashed passwords, role member/admin, active flag.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>transactions · budgets · recurring</strong><small>Every row has user_id; cascade delete with the user.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>pipeline_runs · stage_logs · rejects</strong><small>Each import run, per-stage counts and timing, rejected rows with reasons.</small><span class="pill live">Live</span></div>
+      <div class="box s-live"><strong>Files</strong><small>data/raw/*.csv inputs, data/processed/*.json reports, logs/pipeline.log.</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>HTTPS · JSON (requests, 5 s timeout, 1 retry, 6 h cache)</span></div>
+  <div class="layer">
+    <div class="layer-title"><h3>External APIs &amp; payments</h3></div>
+    <div class="boxes">
+      <div class="box s-live"><strong>Frankfurter</strong><small>api.frankfurter.dev/v1 — ECB exchange rates, no key. Used by the form, /api/rates, /api/convert and the Acquire stage.</small><span class="pill live">Live</span></div>
+      <div class="box s-simulated"><strong>Fixed sample rates</strong><small>FixedRateProvider stands in for Frankfurter in the seed script, tests and --offline runs.</small><span class="pill simulated">Simulated</span></div>
+      <div class="box s-inactive"><strong>Payment provider</strong><small>Not needed: the app records money, it never collects it.</small><span class="pill inactive">Not used</span></div>
+      <div class="box s-planned"><strong>QuickChart</strong><small>Shareable chart images for a monthly report e-mail.</small><span class="pill planned">Planned</span></div>
+    </div>
+  </div>
+
+  <h2>Build &amp; deployment pipeline</h2>
+  <div class="steps">
+    {% for name, status, detail in deploy %}
+      <div class="card"><h3>{{ loop.index }}. {{ name }}</h3><p class="muted">{{ detail }}</p>
+        <span class="pill {{ status }}">{{ status|capitalize }}</span></div>
+    {% endfor %}
+  </div>
+
+  <h2>Processing pipeline</h2>
+  <div class="mermaid-box"><pre class="mermaid">{{ mermaid }}</pre></div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Stage</th><th>Input</th><th>Output</th><th>What it does</th></tr></thead>
+      <tbody>{% for name, inp, out, what in stages %}<tr><td><strong>{{ name }}</strong></td><td>{{ inp }}</td><td>{{ out }}</td><td>{{ what }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+
+  <h2>Key runtime flows</h2>
+  <div class="steps flows">
+    <div class="card">
+      <h3>A. Adding a foreign-currency expense</h3>
+      <ol>
+        <li>Member opens <code>/transactions/new</code>, types 12.50 and picks SGD.</li>
+        <li>The page calls <code>GET /api/convert?amount=12.50&amp;from=SGD</code>; Flask asks the Frankfurter client.</li>
+        <li>The client returns a cached rate (≤ 6 h old) or calls Frankfurter with a 5 s timeout; the page shows “≈ ₱618”.</li>
+        <li>On Save, <code>services/ledger.py</code> validates every field and converts again on the server.</li>
+        <li>The row is inserted with <code>user_id</code>, the peso amount and the original SGD amount.</li>
+        <li>If Frankfurter is down and nothing is cached, the form shows a friendly error and nothing is saved.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>B. Importing a bank CSV</h3>
+      <ol>
+        <li>Member uploads a file on <code>/import</code> (or <code>POST /api/pipeline/runs</code>).</li>
+        <li>Acquire decodes it, checks the header and fetches one rate per foreign currency.</li>
+        <li>Validate rejects bad rows with line and reason; Clean drops duplicates using a set of fingerprints.</li>
+        <li>Process converts amounts and builds Income/Expense objects; Store inserts them in one transaction.</li>
+        <li>Report writes a JSON file; the runner saves stage counts and rejected rows.</li>
+        <li>The page shows the report; <code>/pipeline</code> and <code>/api/pipeline/runs</code> show it later.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>C. Signing in and staying private</h3>
+      <ol>
+        <li>User posts username + password to <code>/login</code> (or <code>/api/auth/login</code>).</li>
+        <li><code>services/auth.py</code> loads the user and checks the scrypt hash; disabled accounts are refused.</li>
+        <li>The session cookie (HttpOnly, SameSite=Lax) stores only the user id.</li>
+        <li>Before every request the app reloads the user; pages redirect to sign-in, the API answers 401.</li>
+        <li>Every query adds <code>WHERE user_id = ?</code>, so another user's id returns 404, never data.</li>
+        <li>Admin-only pages and endpoints check the role's permissions and answer 403 otherwise.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>Legend &amp; what is not built yet</h2>
+  <div class="card">
+    <p><span class="pill live">Live</span> works now · <span class="pill inactive">Inactive</span> deliberately off ·
+      <span class="pill simulated">Simulated</span> stand-in data · <span class="pill planned">Planned</span> dashed boxes, not built.</p>
+    <p class="muted">Not built yet: QuickChart report e-mails, password reset, and a persistent hosted database (the free Render disk is wiped on restart,
+      so the app re-seeds sample data with <code>SEED_DEMO=1</code>). No payments are collected, so no payment provider is used.</p>
+  </div>
+
+  <footer>Generated from <code>templates/architecture.html</code>. The same file is served at <code>/architecture</code>
+    and exported to <code>docs/architecture.html</code> with <code>flask --app app export-docs</code>.</footer>
+</div>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', flowchart: { useMaxWidth: true } });
+</script>
+</body>
+</html>
