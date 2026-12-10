@@ -102,7 +102,7 @@
   <div class="layer">
     <div class="layer-title"><h3>Hosting &amp; delivery</h3></div>
     <div class="boxes">
-      <div class="box s-planned"><strong>Render free web service</strong><small>gunicorn "app:create_app()", 2 workers; sleeps after 15 min idle.</small><span class="pill planned">Planned</span></div>
+      <div class="box s-live"><strong>Render free web service</strong><small>gunicorn "app:create_app()", 2 workers; sleeps after 15 min idle.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>Flask dev server</strong><small>flask --app app run --debug on localhost.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>jsDelivr CDN</strong><small>Serves Mermaid for the pipeline diagram.</small><span class="pill live">Live</span></div>
     </div>
@@ -156,14 +156,14 @@
       <div class="card"><h3>1. Local development</h3><p class="muted">Python 3.11+, venv, flask --app app run --debug, unittest</p>
         <span class="pill live">Live</span></div>
     
-      <div class="card"><h3>2. GitHub repository</h3><p class="muted">Group repo, feature branches + pull requests</p>
-        <span class="pill planned">Planned</span></div>
+      <div class="card"><h3>2. GitHub repository</h3><p class="muted">Kupalaran/Personal-Budget-and-Expense-Analyzer · feature branches + pull requests</p>
+        <span class="pill live">Live</span></div>
     
       <div class="card"><h3>3. Render build</h3><p class="muted">Build: pip install -r requirements.txt · Start: gunicorn &#34;app:create_app()&#34;</p>
-        <span class="pill planned">Planned</span></div>
+        <span class="pill live">Live</span></div>
     
-      <div class="card"><h3>4. Live URL</h3><p class="muted">Free web service; SEED_DEMO=1 refills sample data after each restart</p>
-        <span class="pill planned">Planned</span></div>
+      <div class="card"><h3>4. Live URL</h3><p class="muted">https://budget-analyzer-1j3a.onrender.com/ (SEED_DEMO=1 refills sample data after restart)</p>
+        <span class="pill live">Live</span></div>
     
   </div>
 
@@ -225,8 +225,7 @@
   <div class="card">
     <p><span class="pill live">Live</span> works now · <span class="pill inactive">Inactive</span> deliberately off ·
       <span class="pill simulated">Simulated</span> stand-in data · <span class="pill planned">Planned</span> dashed boxes, not built.</p>
-    <p class="muted">Not built yet: deployment to Render and the GitHub repository (update the statuses above once done),
-      QuickChart report e-mails, password reset, and a persistent hosted database (the free Render disk is wiped on restart,
+    <p class="muted">Not built yet: QuickChart report e-mails, password reset, and a persistent hosted database (the free Render disk is wiped on restart,
       so the app re-seeds sample data with <code>SEED_DEMO=1</code>). No payments are collected, so no payment provider is used.</p>
   </div>
 

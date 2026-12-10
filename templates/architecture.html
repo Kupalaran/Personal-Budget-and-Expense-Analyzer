@@ -3,9 +3,9 @@
     Edit the statuses below when something changes (e.g. after deploying). -#}
 {%- set deploy = [
   ('Local development', 'live', 'Python 3.11+, venv, flask --app app run --debug, unittest'),
-  ('GitHub repository', 'planned', 'Group repo, feature branches + pull requests'),
-  ('Render build', 'planned', 'Build: pip install -r requirements.txt · Start: gunicorn "app:create_app()"'),
-  ('Live URL', 'planned', 'Free web service; SEED_DEMO=1 refills sample data after each restart'),
+  ('GitHub repository', 'live', 'Kupalaran/Personal-Budget-and-Expense-Analyzer · feature branches + pull requests'),
+  ('Render build', 'live', 'Build: pip install -r requirements.txt · Start: gunicorn "app:create_app()"'),
+  ('Live URL', 'live', 'https://budget-analyzer-1j3a.onrender.com/ (SEED_DEMO=1 refills sample data after restart)'),
 ] -%}
 <!doctype html>
 <html lang="en">
@@ -111,7 +111,7 @@
   <div class="layer">
     <div class="layer-title"><h3>Hosting &amp; delivery</h3></div>
     <div class="boxes">
-      <div class="box s-planned"><strong>Render free web service</strong><small>gunicorn "app:create_app()", 2 workers; sleeps after 15 min idle.</small><span class="pill planned">Planned</span></div>
+      <div class="box s-live"><strong>Render free web service</strong><small>gunicorn "app:create_app()", 2 workers; sleeps after 15 min idle.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>Flask dev server</strong><small>flask --app app run --debug on localhost.</small><span class="pill live">Live</span></div>
       <div class="box s-live"><strong>jsDelivr CDN</strong><small>Serves Mermaid for the pipeline diagram.</small><span class="pill live">Live</span></div>
     </div>
@@ -217,8 +217,7 @@
   <div class="card">
     <p><span class="pill live">Live</span> works now · <span class="pill inactive">Inactive</span> deliberately off ·
       <span class="pill simulated">Simulated</span> stand-in data · <span class="pill planned">Planned</span> dashed boxes, not built.</p>
-    <p class="muted">Not built yet: deployment to Render and the GitHub repository (update the statuses above once done),
-      QuickChart report e-mails, password reset, and a persistent hosted database (the free Render disk is wiped on restart,
+    <p class="muted">Not built yet: QuickChart report e-mails, password reset, and a persistent hosted database (the free Render disk is wiped on restart,
       so the app re-seeds sample data with <code>SEED_DEMO=1</code>). No payments are collected, so no payment provider is used.</p>
   </div>
 

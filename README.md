@@ -2,7 +2,7 @@
 
 Track income and expenses, get warned before you overspend, and see where your money goes. ELEC4 (Python) case study **CS-08**.
 
-**Live URL:**(https://budget-analyzer-1j3a.onrender.com/) · **Architecture:** [`/architecture`](docs/architecture.html) · **Compare:** `/compare` · **Pipeline:** [docs/pipeline.md](docs/pipeline.md)
+**Live URL:** https://budget-analyzer-1j3a.onrender.com/ · **Architecture:** [`/architecture`](docs/architecture.html) · **Compare:** `/compare` · **Pipeline:** [docs/pipeline.md](docs/pipeline.md)
 
 
 ---
@@ -428,4 +428,4 @@ Output saved in [docs/slop-test-results.txt](docs/slop-test-results.txt):
 |---|---|---|
 | ACE PACOPAC| Kupalaran | Core Flask app, SQLite layer, OOP models, seeding & deployment |
 | AIRISH DHYN CASTILLO| dhyncas | Processing pipeline, Frankfurter API, REST API & unit tests |
-| ANTONIO CELESTE | Skyyy001 | Analytics & recursion, UI/CSS, architecture page & AI slop comparison |
+| ANTONTIO CELESTE | Skyyy001 | Analytics & recursion, UI/CSS, architecture page & AI slop comparison |
