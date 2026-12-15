@@ -39,6 +39,7 @@ class ExportTests(DBTestCase):
 
     def test_normalize_excel_date_and_excel_export(self):
         self.assertEqual(csv_utils.normalize_excel_date("12/1/2026"), "2026-12-01")
+        self.assertEqual(csv_utils.normalize_excel_date('="12/05/26"'), "2026-12-05")
         self.assertEqual(csv_utils.normalize_excel_date("2026/12/05"), "2026-12-05")
         self.assertEqual(csv_utils.normalize_excel_date("08-Dec-2026"), "2026-12-08")
         self.assertEqual(csv_utils.normalize_excel_date("25/12/2026"), "2026-12-25")
@@ -47,7 +48,9 @@ class ExportTests(DBTestCase):
         db.add_transaction(self.conn, self.user_id, make_tx(date="2026-12-05", note="Excel test"))
         excel_csv = csv_utils.transactions_to_csv_string(db.list_transactions(self.conn, self.user_id), excel=True)
         self.assertTrue(excel_csv.startswith("\ufeffdate,type,category,amount,note,currency"))
-        self.assertIn("12/05/2026,expense,Food,150.00,Excel test,PHP", excel_csv)
+        self.assertIn('"=""12/05/26""",expense,Food,150.00,Excel test,PHP', excel_csv)
+        parsed = csv_utils.read_csv_rows(csv_utils.decode_upload(excel_csv.encode("utf-8")))
+        self.assertEqual(csv_utils.normalize_excel_date(parsed["rows"][0][1]["date"]), "2026-12-05")
 
 
 class ReadTests(unittest.TestCase):

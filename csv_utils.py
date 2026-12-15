@@ -27,6 +27,8 @@ EXCEL_DATE_FORMATS = (
     "%Y/%m/%d",
     "%m/%d/%Y",
     "%d/%m/%Y",
+    "%m/%d/%y",
+    "%d/%m/%y",
     "%m-%d-%Y",
     "%d-%m-%Y",
     "%d-%b-%Y",
@@ -37,12 +39,14 @@ EXCEL_DATE_FORMATS = (
 
 
 def normalize_excel_date(raw):
-    """Turn common Excel CSV date strings (e.g. '12/1/2026', '01-Dec-2026') into 'YYYY-MM-DD'.
+    """Turn common Excel CSV date strings (e.g. '12/1/2026', '="12/15/26"', '01-Dec-2026') into 'YYYY-MM-DD'.
 
     Invalid or unrecognised strings are returned trimmed unchanged so ValidateStage
     can reject them with its normal line-level error message.
     """
     text = (raw or "").strip()
+    if text.startswith('="') and text.endswith('"') and len(text) >= 4:
+        text = text[2:-1].strip()
     if not text:
         return text
     for fmt in EXCEL_DATE_FORMATS:
@@ -60,7 +64,9 @@ def _format_export_date(iso_date, excel=False):
     if not excel:
         return iso_date
     try:
-        return datetime.strptime(str(iso_date), DATE_FORMAT).strftime("%m/%d/%Y")
+        # Excel text formula in short MM/DD/YY fits default column width without turning into ###.
+        short = datetime.strptime(str(iso_date), DATE_FORMAT).strftime("%m/%d/%y")
+        return f'="{short}"'
     except ValueError:
         return iso_date
 

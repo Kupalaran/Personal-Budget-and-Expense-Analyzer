@@ -180,7 +180,7 @@ class PageTests(AppTestCase):
         excel_res = self.client.get("/export.csv?month=2026-12&format=excel")
         self.assertEqual(excel_res.status_code, 200)
         excel_text = excel_res.data.decode("utf-8-sig")
-        self.assertIn("12/01/2026,expense,Transport", excel_text)
+        self.assertIn('""12/01/26""', excel_text)
 
     def test_demo_load_and_clear_only_touch_own_data(self):
         db.add_transaction(self.conn, self.other_id, make_tx())

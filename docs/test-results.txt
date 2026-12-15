@@ -221,6 +221,6 @@ test_note_length_boundary (test_validation.ValidateTransactionTests.test_note_le
 test_ok_and_cleaned (test_validation.ValidateTransactionTests.test_ok_and_cleaned) ... ok
 
 ----------------------------------------------------------------------
-Ran 179 tests in 24.859s
+Ran 179 tests in 24.005s
 
 OK
