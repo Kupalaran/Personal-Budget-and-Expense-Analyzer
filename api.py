@@ -431,8 +431,17 @@ def admin_list_users():
     role = request.args.get("role") or None
     if role and role not in config.ROLES:
         return error(f"role must be one of: {', '.join(config.ROLES)}.")
-    users = db.list_users(get_db(), role=role, search=request.args.get("q") or None)
-    return {"items": users, "count": len(users)}
+    limit = request.args.get("limit", type=int)
+    offset = request.args.get("offset", type=int)
+    limit = 50 if limit is None else limit
+    offset = 0 if offset is None else offset
+    if not 1 <= limit <= 100 or offset < 0:
+        return error("limit must be 1-100 and offset 0 or more.")
+    search = request.args.get("q") or None
+    conn = get_db()
+    total = db.count_filtered_users(conn, role=role, search=search)
+    users = db.list_users(conn, role=role, search=search, limit=limit, offset=offset)
+    return {"items": users, "count": len(users), "total": total, "limit": limit, "offset": offset}
 
 
 @api_bp.put("/admin/users/<int:user_id>")

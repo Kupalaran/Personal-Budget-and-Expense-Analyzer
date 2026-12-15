@@ -28,7 +28,12 @@ class AcquireStage(PipelineStage):
         context.records_read = parsed["total_rows"]
         for error in parsed["errors"]:
             self.reject(context, error["line"], error["message"])
-        context.records = [{"line": line, "raw": row} for line, row in parsed["rows"]]
+        context.records = []
+        for line, row in parsed["rows"]:
+            row = dict(row)
+            if "date" in row:
+                row["date"] = csv_utils.normalize_excel_date(row["date"])
+            context.records.append({"line": line, "raw": row})
 
         # Set comprehension: each foreign currency is fetched once, however many rows use it.
         needed = {(r["raw"].get("currency") or "").strip().upper() for r in context.records}

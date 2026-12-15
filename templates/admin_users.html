@@ -57,6 +57,26 @@
       </tbody>
     </table>
   </div>
+  {% set start_row = (page - 1) * per_page + 1 %}
+  {% set end_row = start_row + users|length - 1 %}
+  <div class="pagination">
+    <p class="muted small">Showing {{ start_row }}–{{ end_row }} of {{ total_users }} user{{ 's' if total_users != 1 }} (page {{ page }} of {{ total_pages }})</p>
+    {% if total_pages > 1 %}
+    <nav class="page-links" aria-label="Users pages">
+      {% if page > 1 %}
+        <a class="btn btn-sm" href="{{ url_for('admin_users', page=page-1, role=role or None, q=search or None, per_page=per_page if per_page != 10 else None) }}">← Previous</a>
+      {% endif %}
+      {% for p in range(1, total_pages + 1) %}
+        <a class="btn btn-sm {{ 'btn-primary' if p == page }}"
+           href="{{ url_for('admin_users', page=p, role=role or None, q=search or None, per_page=per_page if per_page != 10 else None) }}"
+           {% if p == page %}aria-current="page"{% endif %}>{{ p }}</a>
+      {% endfor %}
+      {% if page < total_pages %}
+        <a class="btn btn-sm" href="{{ url_for('admin_users', page=page+1, role=role or None, q=search or None, per_page=per_page if per_page != 10 else None) }}">Next →</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </div>
   {% else %}<p class="muted">No users match.</p>{% endif %}
 </section>
 {% endblock %}

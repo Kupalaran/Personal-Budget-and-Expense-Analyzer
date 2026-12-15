@@ -8,14 +8,18 @@
     <p class="muted">Bring in transactions from a spreadsheet or bank export. Every upload goes through the
       <a href="{{ url_for('pipeline_page') }}">processing pipeline</a>.</p>
   </div>
-  <a class="btn" href="{{ url_for('export_csv') }}">⬇ Export all as CSV</a>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('export_csv') }}">⬇ Export all as CSV</a>
+    <a class="btn" href="{{ url_for('export_csv', format='excel') }}">📊 Export for Excel</a>
+  </div>
 </div>
 
 <form method="post" enctype="multipart/form-data" class="card form" data-busy="Importing…">
   <h2>Upload a CSV file</h2>
   <p>Required columns: <code>date</code>, <code>type</code>, <code>category</code>, <code>amount</code>.
      Optional: <code>note</code>, <code>currency</code> (blank = PHP; foreign amounts are converted with today's rate).
-     Dates use <code>YYYY-MM-DD</code>; type is <code>income</code> or <code>expense</code>.
+     Dates use <code>YYYY-MM-DD</code> or Excel date formats (like <code>12/01/2026</code> or <code>01-Dec-2026</code>);
+     type is <code>income</code> or <code>expense</code>.
      <a href="{{ url_for('sample_csv') }}">Download a sample file</a>.</p>
   <label class="sr-only" for="file">CSV file</label>
   <input type="file" id="file" name="file" accept=".csv,text/csv" required>

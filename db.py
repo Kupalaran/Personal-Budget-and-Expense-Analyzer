@@ -215,8 +215,7 @@ def get_user_by_username(conn, username):
     return dict(row) if row else None
 
 
-def list_users(conn, role=None, search=None):
-    """Users with how many transactions each has (no password hashes)."""
+def _user_filter_clause(role=None, search=None):
     clauses, params = [], []
     if role:
         clauses.append("u.role = ?")
@@ -224,13 +223,29 @@ def list_users(conn, role=None, search=None):
     if search:
         clauses.append("(u.username LIKE ? OR u.full_name LIKE ?)")
         params.extend([f"%{search}%", f"%{search}%"])
+    where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+    return where, params
+
+
+def list_users(conn, role=None, search=None, limit=None, offset=None):
+    """Users with how many transactions each has (no password hashes)."""
+    where, params = _user_filter_clause(role=role, search=search)
     sql = ("SELECT u.id, u.username, u.full_name, u.role, u.active, u.created_at, "
            "(SELECT COUNT(*) FROM transactions t WHERE t.user_id = u.id) AS transaction_count "
-           "FROM users u")
-    if clauses:
-        sql += " WHERE " + " AND ".join(clauses)
-    sql += " ORDER BY u.role, u.username COLLATE NOCASE"
+           "FROM users u" + where + " ORDER BY u.role, u.username COLLATE NOCASE")
+    if limit is not None:
+        sql += " LIMIT ?"
+        params.append(int(limit))
+        if offset:
+            sql += " OFFSET ?"
+            params.append(int(offset))
     return _rows_to_dicts(conn.execute(sql, params).fetchall())
+
+
+def count_filtered_users(conn, role=None, search=None):
+    """Count users matching optional role/search filters (for Admin pagination)."""
+    where, params = _user_filter_clause(role=role, search=search)
+    return conn.execute("SELECT COUNT(*) FROM users u" + where, params).fetchone()[0]
 
 
 def count_users(conn, role=None):

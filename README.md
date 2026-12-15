@@ -37,10 +37,10 @@ Track income and expenses, get warned before you overspend, and see where your m
 | **Charts.** Spending by category and six-month income vs. expenses (pandas + Matplotlib), each with a table view. | *Dashboard* |
 | **QuickChart report emails.** Monthly HTML summary with a shareable QuickChart PNG URL; sends via Resend/SMTP when configured or saves an HTML preview. | *Report* (`/report`) |
 | **Needs, wants and savings.** A recursive report over a category tree compared with the 50/30/20 rule. | *Dashboard* |
-| **Recurring bills.** Monthly (day 1–31, clamped to short months) or weekly. Each bill is logged at most once per date. | *Recurring*, *Dashboard* |
+| **Recurring bills.** Monthly or weekly schedule using a calendar billing date picker. Each bill is logged at most once per date. | *Recurring*, *Dashboard* |
 | **CSV import through the pipeline.** Six stages with a per-stage log; rejected rows are listed with line number and reason. | *Import*, *Pipeline* |
-| **CSV export.** All or filtered transactions. | *Transactions* → Export CSV |
-| **Admin user management.** Search, filter by role, disable/enable, delete. | *Users* (admins only) |
+| **CSV export.** All or filtered transactions (standard CSV or Excel-formatted UTF-8 BOM + `MM/DD/YYYY` dates). | *Transactions* → Export CSV / Excel |
+| **Admin user management.** Paginated user list, search, filter by role, disable/enable, delete. | *Users* (admins only) |
 | **REST API.** JSON endpoints for everything above (section 8). | `/api/...` |
 
 **Screenshots:**
@@ -357,7 +357,7 @@ python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v 2> docs/test-results.txt   # save the output
 ```
 
-175 tests, all passing ([docs/test-results.txt](docs/test-results.txt)). Each test uses its own temporary database, and no test needs the internet.
+179 tests, all passing ([docs/test-results.txt](docs/test-results.txt)). Each test uses its own temporary database, and no test needs the internet.
 
 | File | Covers |
 |---|---|
@@ -411,7 +411,7 @@ An unreviewed single-prompt AI version of the Dashboard and CSV import/cleaning 
 | **Accessibility** | Low-contrast muted labels (`#c4c2d4`), dead `href="#"` buttons, no landmarks. | Skip-to-content link, semantic landmarks, `aria-current`, form labels, high-contrast status badges. |
 | **Responsiveness** | No viewport meta tag; fixed `min-width: 1120px` breaks on phones. | Mobile-first CSS (`static/style.css`) with breakpoints at `640px` and `820px` and scrollable tables. |
 | **Performance** | Unindexed in-memory list; no caching for external requests. | SQLite WAL mode with indexes, 6-hour Frankfurter rate cache, single-transaction batch inserts. |
-| **Tests** | 0 tests; fails all 4 checks in `ai-slop/test_slop_comparison.py`. | 175 passing `unittest` tests (`tests/`) covering stages, models, exceptions, API, routes, and mocked external APIs. |
+| **Tests** | 0 tests; fails all 4 checks in `ai-slop/test_slop_comparison.py`. | 179 passing `unittest` tests (`tests/`) covering stages, models, exceptions, API, routes, and mocked external APIs. |
 | **Documentation** | None. | 17-section `README.md`, Mermaid pipeline diagram (`docs/pipeline.md`), `/architecture`, `/compare`, and `.env.example`. |
 
 ### Proof with tests

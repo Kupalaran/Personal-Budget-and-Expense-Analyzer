@@ -1,7 +1,7 @@
 ﻿.\.venv\Scripts\python.exe : test_category_breakdown_sorted 
 (test_analytics.AggregationTests.test_category_breakdown_sorted) ... ok
-At line:1 char:171
-+ ... xport-docs; .\.venv\Scripts\python.exe -m unittest discover -s tests  ...
+At line:1 char:122
++ ... } catch {}; .\.venv\Scripts\python.exe -m unittest discover -s tests  ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (test_category_b..._sorted) ... ok:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
@@ -47,6 +47,8 @@ test_foreign_currency_is_converted (test_api.TransactionApiTests.test_foreign_cu
 test_validation_errors_use_one_format (test_api.TransactionApiTests.test_validation_errors_use_one_format) ... ok
 test_export_roundtrip_escapes_commas_and_quotes 
 (test_csv_utils.ExportTests.test_export_roundtrip_escapes_commas_and_quotes) ... ok
+test_normalize_excel_date_and_excel_export (test_csv_utils.ExportTests.test_normalize_excel_date_and_excel_export) ... 
+ok
 test_write_and_read_file (test_csv_utils.ExportTests.test_write_and_read_file) ... ok
 test_write_to_bad_folder_raises (test_csv_utils.ExportTests.test_write_to_bad_folder_raises) ... ok
 test_bom_and_messy_headers (test_csv_utils.ReadTests.test_bom_and_messy_headers) ... ok
@@ -160,8 +162,11 @@ test_due_dates_respect_start_date (test_recurring.DueDateTests.test_due_dates_re
 test_monthly_due_date_clamped_to_month_end (test_recurring.DueDateTests.test_monthly_due_date_clamped_to_month_end) 
 ... ok
 test_validate_recurring (test_recurring.DueDateTests.test_validate_recurring) ... ok
+test_validate_recurring_with_calendar_billing_date 
+(test_recurring.DueDateTests.test_validate_recurring_with_calendar_billing_date) ... ok
 test_weekly_due_dates (test_recurring.DueDateTests.test_weekly_due_dates) ... ok
 test_admin_manages_users (test_routes.AdminPageTests.test_admin_manages_users) ... ok
+test_admin_users_pagination (test_routes.AdminPageTests.test_admin_users_pagination) ... ok
 test_member_cannot_open_admin_pages (test_routes.AdminPageTests.test_member_cannot_open_admin_pages) ... ok
 test_login_redirects_to_next_but_not_off_site 
 (test_routes.AuthPageTests.test_login_redirects_to_next_but_not_off_site) ... ok
@@ -171,6 +176,7 @@ test_logout_and_deleted_user_session (test_routes.AuthPageTests.test_logout_and_
 test_pages_require_sign_in (test_routes.AuthPageTests.test_pages_require_sign_in) ... ok
 test_register_new_user_then_use_app (test_routes.AuthPageTests.test_register_new_user_then_use_app) ... ok
 test_register_validation_and_duplicate (test_routes.AuthPageTests.test_register_validation_and_duplicate) ... ok
+test_import_excel_formatted_dates (test_routes.ImportAndPipelinePageTests.test_import_excel_formatted_dates) ... ok
 test_import_failures (test_routes.ImportAndPipelinePageTests.test_import_failures) ... ok
 test_import_success_with_report (test_routes.ImportAndPipelinePageTests.test_import_success_with_report) ... ok
 test_pipeline_page_runs_and_shows_last_run 
@@ -215,6 +221,6 @@ test_note_length_boundary (test_validation.ValidateTransactionTests.test_note_le
 test_ok_and_cleaned (test_validation.ValidateTransactionTests.test_ok_and_cleaned) ... ok
 
 ----------------------------------------------------------------------
-Ran 175 tests in 23.087s
+Ran 179 tests in 24.859s
 
 OK

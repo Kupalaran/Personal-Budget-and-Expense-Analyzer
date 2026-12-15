@@ -435,7 +435,7 @@ def register_routes(app):
     def recurring_page():
         conn = get_db()
         form = {"name": "", "amount": "", "category": "Rent", "frequency": "monthly",
-                "billing_day": "1", "start_date": date.today().isoformat()}
+                "billing_date": date.today().isoformat()}
         errors = {}
         if request.method == "POST":
             form = request.form.to_dict()
@@ -489,13 +489,16 @@ def register_routes(app):
     @app.get("/export.csv")
     def export_csv():
         filters = transaction_filters()
+        excel = request.args.get("format", "").strip().lower() == "excel"
         rows = db.list_transactions(get_db(), uid(), month=filters["month"] or None,
                                     category=filters["category"] or None, type_=filters["type"] or None)
         parts = ["transactions"] + [value.replace("/", "-") for value in filters.values() if value]
+        if excel:
+            parts.append("excel")
         filename = "_".join(parts) + ".csv"
         return Response(
-            csv_utils.transactions_to_csv_string(rows),
-            mimetype="text/csv",
+            csv_utils.transactions_to_csv_string(rows, excel=excel),
+            mimetype="text/csv; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
 
@@ -562,9 +565,16 @@ def register_routes(app):
         role = request.args.get("role", "")
         role = role if role in config.ROLES else ""
         search = request.args.get("q", "").strip()
-        return render_template("admin_users.html", users=db.list_users(conn, role=role or None, search=search or None),
+        per_page = max(1, min(request.args.get("per_page", type=int) or 10, 100))
+        total_users = db.count_filtered_users(conn, role=role or None, search=search or None)
+        total_pages = max(1, (total_users + per_page - 1) // per_page)
+        page = max(1, min(request.args.get("page", type=int) or 1, total_pages))
+        offset = (page - 1) * per_page
+        users = db.list_users(conn, role=role or None, search=search or None, limit=per_page, offset=offset)
+        return render_template("admin_users.html", users=users,
                                role=role, search=search, counts=db.table_counts(conn),
-                               role_counts={r: db.count_users(conn, r) for r in config.ROLES})
+                               role_counts={r: db.count_users(conn, r) for r in config.ROLES},
+                               page=page, per_page=per_page, total_users=total_users, total_pages=total_pages)
 
     @app.post("/admin/users/<int:user_id>/toggle")
     @admin_required

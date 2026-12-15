@@ -146,8 +146,7 @@ class PageTests(AppTestCase):
 
     def test_recurring_add_apply_toggle_delete(self):
         response = self.client.post("/recurring", data={"name": "Rent", "amount": "4000", "category": "Rent",
-                                                        "frequency": "monthly", "billing_day": "1",
-                                                        "start_date": "2026-01-01"})
+                                                        "frequency": "monthly", "billing_date": "2026-01-01"})
         self.assertEqual(response.status_code, 302)
         [rule] = db.list_recurring(self.conn, self.user_id)
         month = date.today().strftime("%Y-%m")
@@ -178,6 +177,11 @@ class PageTests(AppTestCase):
         self.assertEqual(len(lines), 2)
         self.assertIn("Transport", lines[1])
 
+        excel_res = self.client.get("/export.csv?month=2026-12&format=excel")
+        self.assertEqual(excel_res.status_code, 200)
+        excel_text = excel_res.data.decode("utf-8-sig")
+        self.assertIn("12/01/2026,expense,Transport", excel_text)
+
     def test_demo_load_and_clear_only_touch_own_data(self):
         db.add_transaction(self.conn, self.other_id, make_tx())
         self.client.post("/demo/load")
@@ -202,6 +206,15 @@ class ImportAndPipelinePageTests(AppTestCase):
         self.assertIn("not a valid number", page)
         self.assertIn("Validate", page)
         self.assertEqual(db.count_transactions(self.conn, self.user_id), 1)
+
+    def test_import_excel_formatted_dates(self):
+        response = self.upload(b"date,type,category,amount,note\n"
+                               b"12/1/2026,income,Salary/Allowance,5000,Slash date\n"
+                               b"02-Dec-2026,expense,Food,120,Named month\n")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Imported 2 of 2 rows", response.data)
+        dates = {r["date"] for r in db.list_transactions(self.conn, self.user_id)}
+        self.assertEqual(dates, {"2026-12-01", "2026-12-02"})
 
     def test_import_failures(self):
         response = self.upload(b"when,how_much\n2026-12-01,5\n")
@@ -246,6 +259,22 @@ class AdminPageTests(AppTestCase):
         self.assertIsNone(db.get_user(self.conn, self.other_id))
         self.assertEqual(self.client.post("/admin/users/999/delete").status_code, 404)
         self.assertEqual(self.client.get("/pipeline?scope=all").status_code, 200)
+
+    def test_admin_users_pagination(self):
+        from models import User
+        pw_hash = User.hash_password(PASSWORD)
+        for idx in range(1, 13):
+            db.add_user(self.conn, f"u{idx:02d}", f"User {idx:02d}", pw_hash)
+        self.logout()
+        self.login("boss")
+        page1 = self.client.get("/admin/users?page=1").data.decode()
+        self.assertIn("page 1 of 2", page1)
+        self.assertIn("Showing 1–10 of 15 users", page1)
+        page2 = self.client.get("/admin/users?page=2").data.decode()
+        self.assertIn("page 2 of 2", page2)
+        self.assertIn("Showing 11–15 of 15 users", page2)
+        clamped = self.client.get("/admin/users?page=99").data.decode()
+        self.assertIn("page 2 of 2", clamped)
 
 
 class StartupAndCliTests(AppTestCase):

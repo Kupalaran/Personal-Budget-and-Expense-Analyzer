@@ -39,6 +39,21 @@ class DueDateTests(unittest.TestCase):
                                                   "frequency": "weekly", "billing_day": "7"})
         self.assertIn("billing_day", errors)
 
+    def test_validate_recurring_with_calendar_billing_date(self):
+        clean, errors = recurring.validate_recurring({"name": "Internet", "amount": "1499", "category": "Utilities",
+                                                      "frequency": "monthly", "billing_date": "2026-12-15"})
+        self.assertEqual(errors, {})
+        self.assertEqual((clean["billing_day"], clean["start_date"]), (15, "2026-12-15"))
+
+        weekly, errors = recurring.validate_recurring({"name": "Transit", "amount": "200", "category": "Transport",
+                                                       "frequency": "weekly", "billing_date": "2026-12-15"})
+        self.assertEqual(errors, {})
+        self.assertEqual((weekly["billing_day"], weekly["start_date"]), (1, "2026-12-15"))  # Tuesday
+
+        _, bad_errors = recurring.validate_recurring({"name": "Rent", "amount": "4000", "category": "Rent",
+                                                      "frequency": "monthly", "billing_date": ""})
+        self.assertIn("billing_date", bad_errors)
+
 
 class ApplyTests(DBTestCase):
     def add_rule(self, **overrides):

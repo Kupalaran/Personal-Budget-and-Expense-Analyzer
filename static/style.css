@@ -198,3 +198,8 @@ pre.mermaid { margin: 0; white-space: pre-wrap; font-size: .85rem; color: var(--
 pre.mermaid[data-processed] { color: inherit; }
 tr.selected td { background: var(--primary-soft); }
 button:disabled { opacity: .7; cursor: progress; }
+
+/* Pagination */
+.pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.pagination p { margin: 0; }
+.page-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }

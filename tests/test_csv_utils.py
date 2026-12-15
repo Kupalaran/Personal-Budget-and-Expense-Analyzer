@@ -37,6 +37,18 @@ class ExportTests(DBTestCase):
         with self.assertRaises(CSVImportError):
             csv_utils.write_transactions_csv([], os.path.join(self.tmp, "missing", "x.csv"))
 
+    def test_normalize_excel_date_and_excel_export(self):
+        self.assertEqual(csv_utils.normalize_excel_date("12/1/2026"), "2026-12-01")
+        self.assertEqual(csv_utils.normalize_excel_date("2026/12/05"), "2026-12-05")
+        self.assertEqual(csv_utils.normalize_excel_date("08-Dec-2026"), "2026-12-08")
+        self.assertEqual(csv_utils.normalize_excel_date("25/12/2026"), "2026-12-25")
+        self.assertEqual(csv_utils.normalize_excel_date("2026-13-40"), "2026-13-40")
+
+        db.add_transaction(self.conn, self.user_id, make_tx(date="2026-12-05", note="Excel test"))
+        excel_csv = csv_utils.transactions_to_csv_string(db.list_transactions(self.conn, self.user_id), excel=True)
+        self.assertTrue(excel_csv.startswith("\ufeffdate,type,category,amount,note,currency"))
+        self.assertIn("12/05/2026,expense,Food,150.00,Excel test,PHP", excel_csv)
+
 
 class ReadTests(unittest.TestCase):
     def test_read_missing_file_raises(self):
